@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>소드 코스트 캠페인 포털 · 대륙 지도 & 플레이어 가이드</title>
+  <title>포가튼 렐름 캠페인 포털 · 세계 지도 · 소드 코스트 · 플레이어 가이드</title>
   <style>
     :root{
       --bg:#161210; --panel:#221b17; --card:#2a211c; --paper:#f4ede0;
       --gold:#dfb56a; --crimson:#9c3528; --crimson-hi:#bc4232;
+      --teal:#225c66; --teal-hi:#2e7682;
       --ink:#f8f0e2; --muted:#cbbba2; --line:#d6b27244;
       --serif:"Noto Serif KR","Batang",Georgia,serif;
       --sans:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
@@ -17,15 +18,16 @@
       margin:0; padding:0; min-height:100%;
       font:15px/1.65 var(--sans); color:var(--ink);
       background:
-        radial-gradient(circle at 20% 15%, #46231b55 0%, transparent 45%),
-        radial-gradient(circle at 80% 85%, #3a2d1b44 0%, transparent 50%),
+        radial-gradient(circle at 18% 14%, #46231b55 0%, transparent 45%),
+        radial-gradient(circle at 84% 18%, #1f485240 0%, transparent 44%),
+        radial-gradient(circle at 75% 88%, #3a2d1b44 0%, transparent 50%),
         linear-gradient(160deg, #15110f 0%, #1f1916 55%, #14100e 100%);
     }
     .wrap{
-      max-width:960px; margin:0 auto; padding:48px 20px 64px;
+      max-width:1160px; margin:0 auto; padding:44px 20px 60px;
       min-height:100vh; display:flex; flex-direction:column; justify-content:center;
     }
-    header{text-align:center; margin-bottom:40px}
+    header{text-align:center; margin-bottom:38px}
     .crest{
       width:54px; height:54px; margin:0 auto 14px; border-radius:12px;
       display:grid; place-items:center;
@@ -39,19 +41,19 @@
       color:var(--gold); text-transform:uppercase; margin-bottom:8px;
     }
     h1{
-      margin:0 0 12px; font:800 clamp(26px, 4.5vw, 38px)/1.22 var(--serif);
+      margin:0 0 12px; font:800 clamp(26px, 4.2vw, 38px)/1.22 var(--serif);
       letter-spacing:-.02em; color:#fff6e6;
     }
     .subtitle{
-      margin:0 auto; max-width:600px; color:var(--muted); font-size:15px;
+      margin:0 auto; max-width:650px; color:var(--muted); font-size:15px;
     }
 
     .grid{
-      display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px;
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px;
     }
-    @media(max-width:720px){
+    @media(max-width:940px){
       .wrap{padding:32px 16px 48px}
-      .grid{grid-template-columns:1fr; gap:16px}
+      .grid{grid-template-columns:1fr; gap:16px; max-width:560px; margin:0 auto; width:100%}
     }
 
     .portal-card{
@@ -59,7 +61,7 @@
       text-decoration:none; color:inherit;
       background:linear-gradient(180deg, #2b221d 0%, #201916 100%);
       border:1.5px solid var(--line); border-radius:16px;
-      padding:26px 24px 24px;
+      padding:24px 22px 22px;
       box-shadow:0 14px 36px #0007;
       transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
@@ -68,69 +70,103 @@
       border-color:var(--gold);
       box-shadow:0 20px 44px #000a, 0 0 0 1px #dfb56a44;
     }
+    .portal-card.world{
+      background:linear-gradient(180deg, #242624 0%, #1c1a17 100%);
+      border-color:#78b7c444;
+    }
+    .portal-card.world:hover{
+      border-color:#88cad6;
+      box-shadow:0 20px 44px #000a, 0 0 0 1px #88cad644;
+    }
+
     .card-badge{
       display:inline-flex; align-items:center; gap:6px; width:fit-content;
       padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800;
       background:#9c352833; border:1px solid #d99b5666; color:#ffdf9e;
       margin-bottom:14px;
     }
+    .portal-card.world .card-badge{
+      background:#225c6644; border-color:#7cc2cc77; color:#d7f4f8;
+    }
+
     .portal-card h2{
-      margin:0 0 8px; font:800 22px/1.3 var(--serif); color:#fff6e6;
+      margin:0 0 8px; font:800 20.5px/1.3 var(--serif); color:#fff6e6; letter-spacing:-.02em;
     }
     .portal-card p{
-      margin:0 0 18px; font-size:14px; color:#d8cab4; flex:1;
+      margin:0 0 18px; font-size:13.8px; color:#d8cab4; flex:1;
     }
     .features{
       list-style:none; padding:0; margin:0 0 22px;
-      display:flex; flex-direction:column; gap:6px; font-size:13px; color:#cbbba2;
+      display:flex; flex-direction:column; gap:6px; font-size:12.8px; color:#cbbba2;
     }
     .features li::before{
       content:"✦"; color:var(--gold); margin-right:8px; font-size:11px;
     }
+    .portal-card.world .features li::before{color:#88cad6}
+
     .cta{
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
-      padding:11px 16px; border-radius:9px; font-weight:800; font-size:14px;
+      padding:11px 16px; border-radius:9px; font-weight:800; font-size:13.8px;
       background:linear-gradient(180deg, #a73a2c, #81291f);
       border:1px solid #e7be71; color:#fff7e6;
       transition:filter .15s ease;
+    }
+    .portal-card.world .cta{
+      background:linear-gradient(180deg, #2b6c78, #1d4d57);
+      border-color:#8fd3de; color:#eefafd;
     }
     .portal-card:hover .cta{filter:brightness(1.12)}
 
     footer{
       margin-top:34px; text-align:center; font-size:12.5px; color:#9e8e78;
     }
-    footer span{display:inline-block; padding:6px 14px; border-radius:999px; background:#ffffff08; border:1px solid #ffffff12}
+    footer span{
+      display:inline-block; padding:6px 14px; border-radius:999px;
+      background:#ffffff08; border:1px solid #ffffff12;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div class="crest" aria-hidden="true">F</div>
-      <div class="eyebrow">Forgotten Realms · Sword Coast Campaign</div>
+      <div class="eyebrow">Forgotten Realms · Abeir-Toril &amp; Sword Coast</div>
       <h1>소드 코스트 캠페인 포털</h1>
-      <p class="subtitle">페이룬 북서부 대륙 인터랙티브 지도와 플레이어 안내서를 한곳에서 자유롭게 오가며 탐색하세요.</p>
+      <p class="subtitle">아비어 토릴 7대륙 세계 지도부터 페이룬 북서부 상세 아틀라스, 플레이어 안내서까지 한곳에서 자유롭게 탐색하세요.</p>
     </header>
 
     <main class="grid">
+      <a class="portal-card world" href="./world-atlas.html">
+        <span class="card-badge">🌍 세계 지도 · NEW</span>
+        <h2>아비어 토릴 세계 아틀라스</h2>
+        <p>페이룬을 넘어 카라투르, 자카라, 마즈티카, 앵커롬, 카타샤카, 오세까지 7대륙과 핵심 국가·도시 30곳, 대륙 간 무역로를 한눈에 조망합니다.</p>
+        <ul class="features">
+          <li>2K 양피지 세계 백지도 &amp; 30개 핵심 지역 해설</li>
+          <li>황금의 길 · 남방 향신료 · 신대륙 항로 토글</li>
+          <li>권역 빠른 이동 &amp; 소드 코스트 상세 지도 연동</li>
+        </ul>
+        <span class="cta">세계 지도 열기 →</span>
+      </a>
+
       <a class="portal-card" href="./atlas.html">
-        <span class="card-badge">🗺️ 인터랙티브 대륙 지도 · v8</span>
+        <span class="card-badge">🗺️ 대륙 상세 지도 · v8</span>
         <h2>소드 코스트 대륙 아틀라스</h2>
-        <p>문셰이 군도부터 네버윈터, 워터딥, 발더스 게이트, 코미어, 칼림샨까지 페이룬 북서부 216개 지역을 고해상도 지도 위에서 탐색합니다.</p>
+        <p>문셰이 군도부터 네버윈터, 워터딥, 발더스 게이트, 코미어, 칼림샨 방면까지 페이룬 북서부 216개 지역을 고해상도 지도 위에서 탐색합니다.</p>
         <ul class="features">
           <li>10,200×6,600 고해상도 지도 확대·드래그 지원</li>
-          <li>확대 단계별(LOD) 자동 지명 표시 & 한글 검색</li>
+          <li>확대 단계별(LOD) 자동 지명 표시 &amp; 한글 검색</li>
           <li>DM 전용 핀 위치 미세조정 및 새 지명 추가</li>
         </ul>
-        <span class="cta">대륙 지도 열기 →</span>
+        <span class="cta">소드 코스트 지도 열기 →</span>
       </a>
 
       <a class="portal-card" href="./guide.html">
         <span class="card-badge">📖 캠페인 안내서 · v8</span>
         <h2>아베르누스로의 하강 · 플레이어 가이드</h2>
-        <p>엘투렐과 발더스 게이트 일대의 세계관, 주요 인물, 캐릭터 배경 훅, 생성 규칙과 클래스 가이드를 한눈에 정리했습니다.</p>
+        <p>엘투렐과 발더스 게이트 일대의 세계관, 주요 인물, 캐릭터 배경 훅, 생성 규칙과 클래스·서브클래스 가이드를 한눈에 정리했습니다.</p>
         <ul class="features">
           <li>모험의 시작 · 주요 인물 · 지역 배경 정리</li>
-          <li>캐릭터 생성 규칙 & 클래스별 추천 가이드</li>
+          <li>캐릭터 생성 규칙 &amp; 클래스별 추천 가이드</li>
           <li>PC·모바일 최적화 및 인쇄(PDF) 지원</li>
         </ul>
         <span class="cta">안내서 읽기 →</span>
@@ -138,7 +174,7 @@
     </main>
 
     <footer>
-      <span>상단 메뉴의 [🗺️ 대륙 지도] / [📖 안내서] 버튼으로 언제든 서로 이동할 수 있습니다.</span>
+      <span>각 페이지 상단의 [🏠 홈] · [🗺️ 지도] · [📖 안내서] 버튼으로 언제든 자유롭게 오갈 수 있습니다.</span>
     </footer>
   </div>
 </body>
