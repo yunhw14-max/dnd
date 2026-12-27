@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>포가튼 렐름 캠페인 포털 · 세계 지도 · 소드 코스트 · 플레이어 가이드</title>
+  <title>포가튼 렐름 캠페인 포털 · 세계 지도 · 소드 코스트 · 안내서 · 캐릭터 생성</title>
   <style>
     :root{
       --bg:#161210; --panel:#221b17; --card:#2a211c; --paper:#f4ede0;
@@ -49,7 +49,7 @@
     }
 
     .grid{
-      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px;
+      display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px;
     }
     @media(max-width:940px){
       .wrap{padding:32px 16px 48px}
@@ -78,6 +78,14 @@
       border-color:#88cad6;
       box-shadow:0 20px 44px #000a, 0 0 0 1px #88cad644;
     }
+    .portal-card.chargen{
+      background:linear-gradient(180deg, #2d2027 0%, #1d171a 100%);
+      border-color:#c996d844;
+    }
+    .portal-card.chargen:hover{
+      border-color:#e2c07a;
+      box-shadow:0 20px 44px #000a, 0 0 0 1px #e2c07a44;
+    }
 
     .card-badge{
       display:inline-flex; align-items:center; gap:6px; width:fit-content;
@@ -87,6 +95,9 @@
     }
     .portal-card.world .card-badge{
       background:#225c6644; border-color:#7cc2cc77; color:#d7f4f8;
+    }
+    .portal-card.chargen .card-badge{
+      background:#633d7844; border-color:#c49bd677; color:#f2e1fa;
     }
 
     .portal-card h2{
@@ -103,6 +114,7 @@
       content:"✦"; color:var(--gold); margin-right:8px; font-size:11px;
     }
     .portal-card.world .features li::before{color:#88cad6}
+    .portal-card.chargen .features li::before{color:#d3a6e6}
 
     .cta{
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -114,6 +126,10 @@
     .portal-card.world .cta{
       background:linear-gradient(180deg, #2b6c78, #1d4d57);
       border-color:#8fd3de; color:#eefafd;
+    }
+    .portal-card.chargen .cta{
+      background:linear-gradient(180deg, #744487, #4f2c5e);
+      border-color:#d8b3e8; color:#fcf6ff;
     }
     .portal-card:hover .cta{filter:brightness(1.12)}
 
@@ -132,7 +148,7 @@
       <div class="crest" aria-hidden="true">F</div>
       <div class="eyebrow">Forgotten Realms · Abeir-Toril &amp; Sword Coast</div>
       <h1>소드 코스트 캠페인 포털</h1>
-      <p class="subtitle">아비어 토릴 7대륙 세계 지도부터 페이룬 북서부 상세 아틀라스, 플레이어 안내서까지 한곳에서 자유롭게 탐색하세요.</p>
+      <p class="subtitle">아비어 토릴 7대륙 세계 지도부터 페이룬 북서부 상세 아틀라스, 플레이어 안내서, D&amp;D 5.5e 라이프패스 캐릭터 생성기까지 한곳에서 자유롭게 탐색하세요.</p>
     </header>
 
     <main class="grid">
@@ -171,10 +187,22 @@
         </ul>
         <span class="cta">안내서 읽기 →</span>
       </a>
+
+      <a class="portal-card chargen" href="./chargen.html">
+        <span class="card-badge">🎲 라이프패스 · NEW</span>
+        <h2>캐릭터 생성기 (D&amp;D 5.5e)</h2>
+        <p>세부 설정을 강요하지 않고 분위기·예시·질문으로 여백을 남기는 하인리히·트레블러식 캐릭터 씨앗 빌더입니다. 실물 주사위용 테이블도 함께 제공합니다.</p>
+        <ul class="features">
+          <li>PHB 2024 · MPMM · 레이븐로프트 · 스펠재머 · Beyond Drops(2종)</li>
+          <li>비토착 이방인 극희박 확률 · 13클래스 · 160서브클래스 연동</li>
+          <li>나이대별 팩션 판정 · 인연/유품 · 4종 캠페인 훅 (스포일러 없음)</li>
+        </ul>
+        <span class="cta">캐릭터 생성기 열기 →</span>
+      </a>
     </main>
 
     <footer>
-      <span>각 페이지 상단의 [🏠 홈] · [🌍 세계 지도] · [🗺️ 소드 코스트] · [📖 안내서] 버튼으로 언제든 자유롭게 오갈 수 있습니다.</span>
+      <span>각 페이지 상단의 [🏠 홈] · [🌍 세계 지도] · [🗺️ 소드 코스트] · [📖 안내서] · [🎲 캐릭터 생성] 버튼으로 언제든 자유롭게 오갈 수 있습니다.</span>
     </footer>
   </div>
 </body>

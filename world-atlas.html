@@ -49,7 +49,8 @@
     .zone-btn:hover{background:#ffffff24;border-color:#e5c282}
     .zone-btn.is-active{background:#b84533;border-color:#f0c77b;color:#fff7e8}
 
-    .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;overflow-x:auto;scrollbar-width:none;max-width:72vw}
+    .top-actions::-webkit-scrollbar{display:none}
     .top-btn{
       display:inline-flex;align-items:center;gap:4px;text-decoration:none;
       border:1px solid #c9aa7366; background:#2a221f; color:#f4e8d3;
@@ -375,8 +376,9 @@
 
   <div class="top-actions">
     <a class="top-btn" href="./index.html" title="캠페인 포털 홈으로 이동">🏠 홈</a>
-    <a class="top-btn hide-sm" href="./atlas.html" title="소드 코스트 상세 지도 열기">🗺️ 소드 코스트</a>
-    <a class="top-btn hide-sm" href="./guide.html" style="border-color:#e2b870" title="아베르누스로의 하강 플레이어 가이드 열기">📖 안내서</a>
+    <a class="top-btn" href="./atlas.html" title="소드 코스트 상세 지도 열기">🗺️ 소드 코스트</a>
+    <a class="top-btn" href="./guide.html" style="border-color:#e2b870" title="아베르누스로의 하강 플레이어 가이드 열기">📖 안내서</a>
+    <a class="top-btn" href="./chargen.html" style="border-color:#d8b3e8;background:#4f2c5e" title="D&amp;D 5.5e 라이프패스 캐릭터 생성기 열기">🎲 캐릭터 생성</a>
     <button type="button" class="top-btn is-on" id="toggle-routes" aria-pressed="true">교역로</button>
     <button type="button" class="top-btn" id="toggle-labels" aria-pressed="true">라벨</button>
     <button type="button" class="top-btn hide-sm" id="toggle-fs">전체화면</button>

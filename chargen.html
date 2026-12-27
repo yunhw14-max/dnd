@@ -1,0 +1,1879 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>D&amp;D 5.5e 라이프패스 캐릭터 생성기 · 포가튼 렐름 캠페인 포털</title>
+  <style>
+    :root{
+      --bg:#161210; --panel:#221b17; --card:#2a211c; --paper:#f5eee1;
+      --paper-soft:#fbf7ef; --ink:#221c17; --muted:#6b5d4e;
+      --gold:#dfb56a; --gold-dark:#9c702d; --crimson:#943226; --crimson-hi:#b43e2f;
+      --teal:#225c66; --plum:#5b3d7a; --line:#d5c5ab; --dark-line:#d6b27244;
+      --serif:"Noto Serif KR","Batang",Georgia,serif;
+      --sans:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%;font:14.5px/1.65 var(--sans);color:var(--ink);background:var(--paper)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2.5px solid #e9a84d;outline-offset:2px}
+
+    /* Unified Portal Topbar */
+    .topbar{
+      position:sticky; top:0; z-index:40;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:8px 14px; min-height:58px;
+      background:linear-gradient(95deg,#181413 0%,#261f1b 55%,#3b251f 100%);
+      color:#f8f1e4; border-bottom:2px solid #9f5238; box-shadow:0 4px 18px #0005;
+    }
+    .brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+    .brand-mark{
+      width:30px;height:30px;border-radius:7px;display:grid;place-items:center;flex-shrink:0;
+      background:linear-gradient(135deg,#a3372a,#651f18);border:1px solid #e2bc76;
+      color:#ffebc0;font:800 16px/1 var(--serif);
+    }
+    .brand-text{min-width:0}
+    .brand-text h1{margin:0;font:800 15.5px/1.18 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff6e5}
+    .brand-text span{display:block;font-size:11px;color:#d6bf97;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;max-width:65vw}
+    .top-nav::-webkit-scrollbar{display:none}
+    .top-btn{
+      display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+      border:1px solid #c9aa7366;background:#2a221f;color:#f4e8d3;
+      border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;
+    }
+    .top-btn:hover{background:#3d302a;border-color:#e4c080}
+    .top-btn.is-current{background:#943226;border-color:#f0c77b;color:#fff7e8}
+    .top-btn.world{border-color:#7cc2cc}
+    .top-btn.guide{border-color:#e2b870}
+    @media(max-width:700px){
+      .brand-text span{display:none}
+      .brand-text h1{font-size:13.5px}
+      .top-btn{padding:4px 8px;font-size:11.5px}
+      .top-nav{max-width:58vw}
+    }
+
+    /* Hero */
+    .hero{
+      background:radial-gradient(ellipse at 85% 20%,#7a352544 0%,transparent 48%),
+                 linear-gradient(110deg,#1b1716 0%,#29201c 58%,#3e2822 100%);
+      color:#f8f0e2; padding:26px 20px 22px; border-bottom:3px solid #9f5238;
+    }
+    .wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+    .hero .wrap{padding:0}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+    .hero h2{margin:6px 0 7px;font:800 clamp(23px,3.3vw,33px)/1.22 var(--serif);color:#fff6e6;letter-spacing:-.02em}
+    .hero p{margin:0;color:#e0d3c0;max-width:880px;font-size:13.8px;line-height:1.68}
+    .hero-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .mode-tab{
+      border:1px solid #d6b27266;background:#ffffff12;color:#f5ebd9;
+      border-radius:999px;padding:7px 15px;font-size:13px;font-weight:750;
+      transition:all .15s ease;
+    }
+    .mode-tab:hover{background:#ffffff24;border-color:#ecc67e}
+    .mode-tab.is-active{background:#e1b86d;color:#241a13;border-color:#f4d99f}
+
+    /* Controls Panel */
+    .controls-panel{
+      margin:18px auto 16px; background:#fffaf1; border:1px solid var(--line);
+      border-top:4px solid var(--crimson); border-radius:12px; padding:15px 18px;
+      box-shadow:0 8px 26px #23190e0e;
+    }
+    .controls-grid{
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px 12px; align-items:end;
+    }
+    @media(max-width:1050px){.controls-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:640px){.controls-grid{grid-template-columns:1fr 1fr}}
+    .field label{display:block;font-size:11.5px;font-weight:800;color:#5c4a38;margin-bottom:4px}
+    .field select,.field input[type="text"],.field input[type="number"]{
+      width:100%;padding:7px 9px;border:1px solid #c6b394;border-radius:6px;background:#fffdf9;color:var(--ink);font-size:13px;
+    }
+    .action-bar{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+      margin-top:13px;padding-top:12px;border-top:1px solid #e4d8c4;
+    }
+    .checks{display:flex;flex-wrap:wrap;gap:8px 13px;font-size:12.3px;font-weight:650;color:#4f3f30}
+    .checks label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+    .btn-group{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+    .btn{
+      border:1px solid #bba480;background:#f8f0e0;color:#3d2f22;
+      border-radius:7px;padding:7.5px 13px;font-size:12.8px;font-weight:750;
+      transition:filter .14s ease, transform .1s ease;
+    }
+    .btn:hover{filter:brightness(.95)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg,#a6392b,#7e271d);border-color:#e2b870;color:#fff7e6}
+    .btn.teal{background:linear-gradient(180deg,#2a6873,#1d4a53);border-color:#84cad6;color:#effafd}
+    .btn.sm{padding:4px 8px;font-size:11.5px;border-radius:5px}
+    .btn.is-locked{background:#5c4427;border-color:#dfb56a;color:#ffefc9}
+
+    /* Philosophy banner */
+    .tip-banner{
+      margin:0 0 14px;padding:10px 14px;border-radius:9px;
+      background:#ede3d0;border-left:4px solid #8c6430;font-size:12.8px;color:#443627;line-height:1.6;
+    }
+    .tip-banner strong{color:#6f3520}
+
+    /* Main Builder Layout */
+    .layout{
+      display:grid; grid-template-columns:1.18fr .82fr; gap:18px; align-items:start;
+      padding-bottom:48px;
+    }
+    @media(max-width:1020px){.layout{grid-template-columns:1fr}}
+
+    .stage-list{display:flex;flex-direction:column;gap:12px}
+    .stage-card{
+      background:var(--paper-soft); border:1px solid var(--line); border-radius:10px;
+      overflow:hidden; box-shadow:0 4px 16px #23190e09;
+    }
+    .stage-card.is-hidden{display:none}
+    .stage-head{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      padding:9px 14px;background:linear-gradient(90deg,#efe5d3,#f7efe0);border-bottom:1px solid #dfd2bc;
+    }
+    .stage-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+    .step-num{
+      display:inline-grid;place-items:center;width:23px;height:23px;border-radius:6px;
+      background:#7f2d23;color:#fff4dc;font-size:11.5px;font-weight:800;flex-shrink:0;
+    }
+    .stage-title h3{margin:0;font:800 15px/1.25 var(--serif);color:#2b2118}
+    .stage-title small{font-size:11.5px;color:var(--muted)}
+    .stage-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+    .stage-body{padding:13px 15px}
+
+    .kv-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+    .val-main{font:800 18.5px/1.3 var(--serif);color:#201813}
+    .val-sub{font-size:12.3px;color:var(--muted)}
+    .desc-text{margin:4px 0 0;font-size:13.4px;color:#3d3329;line-height:1.65}
+
+    .prompt-box{
+      margin-top:9px;padding:8px 11px;border-radius:7px;
+      background:#f4ece0;border-left:3px solid #b5843c;font-size:12.6px;color:#4f3e2d;line-height:1.58;
+    }
+    .prompt-box b{color:#7a4b19;font-size:11.5px;display:block;margin-bottom:2px}
+    .example-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+    .ex-chip{
+      font-size:11.5px;padding:2px 8px;border-radius:999px;
+      background:#fffdf8;border:1px solid #cbb797;color:#54402d;font-weight:650;
+    }
+
+    .memo-input{
+      width:100%;margin-top:7px;padding:6px 9px;border:1px solid #cbb797;
+      border-radius:6px;background:#fff;font-size:12.5px;color:var(--ink);
+    }
+    .memo-input::placeholder{color:#9a8b78}
+
+    .pill{
+      display:inline-flex;align-items:center;gap:3px;padding:2px 7.5px;border-radius:999px;
+      font-size:11px;font-weight:750;background:#ece2cf;border:1px solid #d2c1a4;color:#54422f;
+    }
+    .pill.rare{background:#f5dfd3;border-color:#c98874;color:#852b20}
+    .pill.exotic{background:#e7def2;border-color:#a589c4;color:#512c78}
+    .pill.good{background:#dce9db;border-color:#96ba97;color:#275338}
+    .pill.warn{background:#f9e8c8;border-color:#d4a756;color:#785012}
+    .pill.tag{background:#f4ece0;border-color:#d8cbb6;color:#6c5742;font-weight:650}
+    .pill.ua{background:#dcebf0;border-color:#8fb8c4;color:#1e5666}
+    .pill.old{background:#efe2c0;border-color:#cbb172;color:#6c501b}
+    .pill.dd{background:#fae9d3;border-color:#d9954c;color:#80430b}
+
+    .override-box{
+      margin-top:10px;padding-top:9px;border-top:1px dashed #dacbb2;
+      display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+    }
+    .override-box.col{grid-template-columns:1fr 1fr}
+    @media(max-width:560px){.override-box.col{grid-template-columns:1fr}}
+    .override-box select,.override-box input{
+      width:100%;padding:6px 8px;border:1px solid #cbb797;border-radius:6px;background:#fff;font-size:12.5px;
+    }
+
+    .exotic-alert{
+      margin-top:9px;padding:9px 12px;border-radius:7px;
+      background:#f3ecf8;border-left:3.5px solid #6b4397;font-size:12.9px;color:#3d2557;
+    }
+    .exotic-alert strong{display:block;font-size:11.8px;margin-bottom:2px}
+    .map-link-note{
+      display:inline-flex;align-items:center;gap:4px;margin-top:7px;
+      font-size:12px;font-weight:750;color:#853126;text-decoration:underline;text-underline-offset:2px;
+    }
+
+    /* Timeline Terms */
+    .term-item{
+      border:1px solid #ddd0ba;border-left:4px solid #a06b35;border-radius:7px;
+      background:#fffdf8;padding:11px 12px;margin-bottom:10px;
+    }
+    .term-item:last-child{margin-bottom:0}
+    .term-item.is-multiclass{border-left-color:#266370;background:#f4fafb}
+    .term-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+    .term-age{font-weight:800;font-size:12.3px;color:#7a3827}
+    .term-title{font:800 14.8px/1.3 var(--serif);color:#261d17;margin:0 0 3px}
+    .term-meta{font-size:12.8px;color:#463b30;margin:3px 0;line-height:1.58}
+    .term-examples{margin:6px 0 0;padding-left:18px;font-size:12.3px;color:#5a4b3d}
+    .term-examples li{margin-bottom:2px}
+    .fac-desc{font-size:11.8px;color:#544739;background:#f2ece0;padding:5px 8px;border-radius:5px;margin-top:6px;line-height:1.5}
+
+    /* Bonds & Loot */
+    .mini-grid{display:grid;grid-template-columns:1fr;gap:8px}
+    .mini-card{
+      border:1px solid #ded1bc;border-radius:7px;background:#fff;padding:9px 11px;
+    }
+    .mini-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .mini-card strong{font-size:13.5px;color:#2c2118}
+    .mini-card p{margin:3px 0 0;font-size:12.3px;color:#54473a;line-height:1.55}
+    .mini-card .src{font-size:10.5px;font-weight:750;color:#8c4a2e;display:block;margin-bottom:1px}
+    .mini-card .del-btn{border:0;background:none;color:#994338;font-weight:800;font-size:13px;padding:0 4px}
+    .add-row{display:flex;gap:6px;margin-top:7px}
+    .add-row input{flex:1;padding:5px 8px;border:1px solid #cbb797;border-radius:6px;font-size:12.3px;background:#fff}
+
+    /* Background Top 3 */
+    .bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+    @media(max-width:640px){.bg-grid{grid-template-columns:1fr}}
+    .bg-opt{
+      text-align:left;border:1.5px solid #d4c4a8;border-radius:8px;background:#fffdf9;padding:9px 10px;
+      transition:border-color .14s, background .14s;
+    }
+    .bg-opt:hover{border-color:#9e4232;background:#fcf3e8}
+    .bg-opt.is-active{border-color:#943226;background:#f9e9dd;box-shadow:0 0 0 1.5px #94322655}
+    .bg-opt strong{display:block;font-size:13px;color:#241b15}
+    .bg-opt small{display:block;font-size:11px;color:#6c5c4b;margin-top:2px;line-height:1.45}
+    .bg-opt .score{font-size:10.5px;font-weight:800;color:#8b3326;float:right}
+
+    /* Right Sticky Summary Sheet */
+    .sheet-col{position:sticky;top:72px;display:flex;flex-direction:column;gap:12px}
+    @media(max-width:1020px){.sheet-col{position:static}}
+    .summary-card{
+      background:#1f1916;color:#f5ece0;border:1.5px solid #cfa35a88;border-radius:12px;
+      padding:16px 18px;box-shadow:0 10px 28px #0004;
+    }
+    .summary-head{border-bottom:1px solid #d9b6753b;padding-bottom:10px;margin-bottom:12px}
+    .summary-head h2{margin:4px 0 2px;font:800 22px/1.25 var(--serif);color:#fff5e0}
+    .summary-head .sub{font-size:12.5px;color:#d6be96}
+    .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:12.3px}
+    .sum-box{background:#ffffff0c;border:1px solid #ffffff16;border-radius:7px;padding:7px 9px}
+    .sum-box b{display:block;font-size:10.5px;color:#d8b779;margin-bottom:1px}
+    .story-box{
+      background:#f6efe2;color:#2c2219;border-radius:8px;padding:12px 14px;
+      font-size:13px;line-height:1.72;border-left:4px solid #a84231;white-space:pre-line;
+      max-height:410px;overflow-y:auto;
+    }
+    .tag-bar{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0}
+    .tag-chip{font-size:11px;padding:2px 7px;border-radius:999px;background:#dfb56a24;border:1px solid #dfb56a55;color:#f3dca9}
+    .export-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .export-row .btn{flex:1;text-align:center;min-width:105px}
+
+    /* Reference Tables Tab */
+    .ref-section{display:none;padding:18px 0 54px}
+    .ref-section.is-active{display:block}
+    .builder-section.is-hidden{display:none}
+    .ref-card{
+      background:#fffaf2;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+      margin-bottom:16px;box-shadow:0 4px 16px #23190e09;
+    }
+    .ref-card h3{margin:0 0 6px;font:800 18px/1.3 var(--serif);color:#6e2b20}
+    .ref-card>p{margin:0 0 11px;font-size:13px;color:var(--muted)}
+    .ref-table{width:100%;border-collapse:collapse;font-size:12.8px}
+    .ref-table th,.ref-table td{border-bottom:1px solid #e2d5be;padding:7px 9px;text-align:left;vertical-align:top}
+    .ref-table th{background:#f0e6d5;color:#4f3c29;font-weight:800;font-size:12px}
+    .ref-table tr:last-child td{border-bottom:0}
+    .drops-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+    @media(max-width:680px){.drops-grid{grid-template-columns:1fr}}
+    .drop-box{background:#fdf3e4;border:1px solid #d9ab72;border-radius:8px;padding:12px 14px}
+    .drop-box h4{margin:0 0 4px;font:800 15.5px var(--serif);color:#733d0c}
+    .drop-box p{margin:3px 0;font-size:12.8px;color:#443423}
+
+    /* Custom Species Accordion */
+    details.panel-details{background:#fffaf1;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    details.panel-details summary{
+      cursor:pointer;padding:11px 14px;font-weight:800;font-size:13px;color:#543d27;
+      background:#f0e6d5;list-style:none;display:flex;justify-content:space-between;align-items:center;
+    }
+    details.panel-details summary::-webkit-details-marker{display:none}
+    .details-body{padding:12px 14px;font-size:12.8px}
+    .custom-form{display:grid;grid-template-columns:1.1fr 1fr .8fr auto;gap:7px;margin-bottom:8px}
+    @media(max-width:640px){.custom-form{grid-template-columns:1fr 1fr}}
+    .custom-form input,.custom-form select{padding:6px 8px;border:1px solid #c6b394;border-radius:6px;font-size:12.5px}
+    .custom-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .custom-item{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#eef5f6;border:1px solid #96bec5;font-size:12px}
+    .custom-item button{border:0;background:none;color:#8c2a20;font-weight:900;padding:0 2px}
+
+    .toast{
+      position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(18px);
+      background:#1e1815f5;color:#fff4de;border:1.5px solid #dfb56a;border-radius:8px;
+      padding:9px 15px;font-size:13px;font-weight:700;z-index:80;opacity:0;pointer-events:none;
+      transition:opacity .2s ease, transform .2s ease;box-shadow:0 8px 24px #0007;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .muted{color:var(--muted)}
+    .footer-note{font-size:12px;color:var(--muted);text-align:center;padding:0 16px 32px}
+    .ref-scroll{overflow-x:auto}
+    @media print{
+      .topbar,.controls-panel,.override-box,.stage-actions,.export-row,details.panel-details,.footer-note,.hero-tabs,.tip-banner,.add-row,.memo-input,.del-btn{display:none!important}
+      .layout{grid-template-columns:1fr}
+      .summary-card{background:#fff;color:#111;border:1px solid #666;box-shadow:none}
+      .sum-box{background:#f5f5f5;border-color:#ccc;color:#111}
+      .sum-box b,.summary-head h2,.summary-head .sub{color:#111}
+      .tag-chip{color:#222;border-color:#999;background:#eee}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./index.html">
+    <span class="brand-mark" aria-hidden="true">F</span>
+    <span class="brand-text">
+      <h1>D&amp;D 5.5e 라이프패스 캐릭터 생성기</h1>
+      <span>여백 있는 캐릭터 씨앗 빌더 · 포가튼 렐름 캠페인 포털</span>
+    </span>
+  </a>
+  <nav class="top-nav" aria-label="포털 페이지 이동">
+    <a class="top-btn" href="./index.html">🏠 홈</a>
+    <a class="top-btn world" href="./world-atlas.html">🌍 세계 지도</a>
+    <a class="top-btn" href="./atlas.html">🗺️ 소드 코스트</a>
+    <a class="top-btn guide" href="./guide.html">📖 안내서</a>
+    <a class="top-btn is-current" href="./chargen.html" aria-current="page">🎲 캐릭터 생성</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Open-Ended Lifepath Builder · D&amp;D 5.5e (2024)</div>
+    <h2>세부 설정을 강요하지 않는 라이프패스 캐릭터 씨앗</h2>
+    <p>세계관 로어를 전혀 몰라도 분위기·예시·질문을 읽으며 자기만의 인물을 상상할 수 있도록 설계했습니다. 출신지는 세부 마을 대신 <strong>분위기 권역 + 대표 예시</strong>로 제시되며, 경력·인연·유품은 플레이어가 자유롭게 채워 넣을 수 있는 여백을 남겨 둡니다.</p>
+    <div class="hero-tabs" role="tablist" aria-label="화면 모드">
+      <button type="button" class="mode-tab is-active" data-tab="builder" role="tab" aria-selected="true">🎲 인터랙티브 빌더</button>
+      <button type="button" class="mode-tab" data-tab="tables" role="tab" aria-selected="false">📜 실물 주사위용 테이블</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- ===== BUILDER TAB ===== -->
+  <div class="builder-section" id="tab-builder">
+    <section class="controls-panel" aria-label="생성 옵션">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="opt-campaign">캠페인 훅 선택</label>
+          <select id="opt-campaign">
+            <option value="avernus">아베르누스로의 하강 (스포일러 없음)</option>
+            <option value="dragonheist">워터딥: 드래곤 하이스트</option>
+            <option value="strahd">스트라드의 저주</option>
+            <option value="none">범용 (캠페인 무관)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-level">시작 레벨 (서브클래스 · 턴 연동)</label>
+          <select id="opt-level">
+            <option value="1">Lv.1 · 초보 모험가 (진로 예고/미정)</option>
+            <option value="3">Lv.3 · 서브클래스 확정</option>
+            <option value="5">Lv.5 · 베테랑 모험가</option>
+            <option value="8">Lv.8+ · 영웅급 모험가</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-terms">나이대 / 경력 턴 수</label>
+          <select id="opt-terms">
+            <option value="auto">레벨에 맞춰 자동 설정</option>
+            <option value="1">청년기 (1턴 · 18~24세풍)</option>
+            <option value="2">성인기 (2턴 · 25~32세풍)</option>
+            <option value="3">중견 (3턴 · 33~42세풍)</option>
+            <option value="4">노련 (4턴 · 43세+ / 장수종 상응)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-origin-mode">출신 · 이방인 확률 프리셋</label>
+          <select id="opt-origin-mode">
+            <option value="realistic">현실적 (근교 중심 · 이방인 극희박)</option>
+            <option value="diverse">확장형 (타 대륙·타 차원 약간↑)</option>
+            <option value="free">균등 자유 (권역 동일 확률)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-class-mode">클래스 확률 방식</label>
+          <select id="opt-class-mode">
+            <option value="even">균등 자유 (기본)</option>
+            <option value="soft">환경 연동 약함 (~1.8배)</option>
+            <option value="strong">환경 연동 강함 (~3.5배)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="checks">
+          <label><input type="checkbox" id="chk-phb24" checked> PHB (2024)</label>
+          <label><input type="checkbox" id="chk-mpmm" checked> MPMM 멀티버스</label>
+          <label><input type="checkbox" id="chk-rl" checked> 레이븐로프트 계보</label>
+          <label><input type="checkbox" id="chk-sj" checked> 스펠재머</label>
+          <label><input type="checkbox" id="chk-dd" checked> Beyond Drops (바리아우르·더스클링)</label>
+          <label><input type="checkbox" id="chk-multi" checked> 희귀 전직(듀얼클래스) 제안</label>
+          <label><input type="checkbox" id="chk-sub-legacy" checked> 구판(14)·UA·파트너 서브클래스 포함</label>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn primary" id="btn-roll-all">🎲 전체 랜덤 굴리기</button>
+          <button type="button" class="btn teal" id="btn-step-mode">🪜 한 단계씩 진행</button>
+          <button type="button" class="btn" id="btn-unlock-all">🔓 잠금 해제</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="tip-banner">
+      <strong>💡 활용 팁:</strong> 모든 결과는 <em>확정된 대본</em>이 아니라 <strong>영감용 씨앗</strong>입니다. 마음에 들지 않는 문장은 각 단계의 메모란이나 우측 요약에서 자유롭게 바꾸거나, <em>“여기선 비워 두기”</em>로 남겨 캠페인 중 DM과 함께 채워도 좋습니다.
+    </div>
+
+    <section class="layout">
+      <div class="stage-list" id="stage-list">
+        <!-- 0. 출신 권역 -->
+        <article class="stage-card" data-stage="origin">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">0</span><h3>출신 권역 &amp; 분위기</h3><small>세부 마을 강제 X · 분위기 + 대표 예시</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="origin">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="origin">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-origin"></div>
+        </article>
+
+        <!-- 1. 종족 & 이방인 예외 사유 -->
+        <article class="stage-card" data-stage="species">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">1</span><h3>종족 &amp; 혈통</h3><small>출신지에 따라 확률 연동 · 비토착 이방인 극희박</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="species">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="species">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-species"></div>
+        </article>
+
+        <!-- 2. 캐릭터 이름 -->
+        <article class="stage-card" data-stage="name">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">2</span><h3>캐릭터 이름</h3><small>참고 예시 자동 생성 · 직접 입력 가능</small></div>
+            <div class="stage-actions">
+              <select id="opt-gender" class="btn sm" style="padding:3px 6px" aria-label="이름 분위기">
+                <option value="any">분위기: 무관</option>
+                <option value="neutral">중성풍</option>
+                <option value="masc">남성풍</option>
+                <option value="fem">여성풍</option>
+              </select>
+              <button type="button" class="btn sm" data-reroll="name">🎲 이름 굴림</button>
+              <button type="button" class="btn sm" data-lock="name">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-name"></div>
+        </article>
+
+        <!-- 3. 유년기 성장 환경 -->
+        <article class="stage-card" data-stage="childhood">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">3</span><h3>유년기 &amp; 성장 환경</h3><small>태그 누적 · 쉬운 예시 · 자유 메모</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="childhood">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="childhood">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-childhood"></div>
+        </article>
+
+        <!-- 4. 클래스 & 서브클래스 -->
+        <article class="stage-card" data-stage="cls">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">4</span><h3>클래스 &amp; 서브클래스</h3><small>guide.html 13클래스 · 160서브클래스 직연동</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="cls">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="cls">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-cls"></div>
+        </article>
+
+        <!-- 5. 경력 턴 -->
+        <article class="stage-card" data-stage="terms">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">5</span><h3>나이대 · 경력 턴 &amp; 팩션 판정</h3><small>트레블러식 확률 가입 · 여백 있는 사건 씨앗</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="terms">🎲 경력 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="terms">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-terms"></div>
+        </article>
+
+        <!-- 6. 인연 & 유품 -->
+        <article class="stage-card" data-stage="bondsLoot">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">6</span><h3>인연(NPC) &amp; 전리품 · 유품</h3><small>사건에서 자동 파생 · 직접 각색/추가 가능</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="bondsLoot">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="bondsLoot">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-bondsLoot"></div>
+        </article>
+
+        <!-- 7. 추천 배경 TOP 3 -->
+        <article class="stage-card" data-stage="background">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">7</span><h3>추천 5.5판 배경 (TOP 3)</h3><small>랜덤 강제 X · 서사 태그 기반 추천 &amp; 자유 변경</small></div>
+          </div>
+          <div class="stage-body" id="body-background"></div>
+        </article>
+
+        <!-- 8. 캠페인 합류 훅 -->
+        <article class="stage-card" data-stage="hook">
+          <div class="stage-head">
+            <div class="stage-title"><span class="step-num">8</span><h3>캠페인 합류 훅</h3><small>스포일러 없음 · 도입부 여백 질문 포함</small></div>
+            <div class="stage-actions">
+              <button type="button" class="btn sm" data-reroll="hook">🎲 다시 굴림</button>
+              <button type="button" class="btn sm" data-lock="hook">🔓 잠금</button>
+            </div>
+          </div>
+          <div class="stage-body" id="body-hook"></div>
+        </article>
+
+        <!-- 커스텀 종족 추가 -->
+        <details class="panel-details">
+          <summary><span>➕ 추가 D&amp;D Beyond Drops / 커스텀 종족 관리</span><span id="custom-count" class="muted">0종 추가됨</span></summary>
+          <div class="details-body">
+            <p style="margin:0 0 8px;color:#594b3d">캡처로 확인된 <b>Bariaur(바리아우르)</b>와 <b>Duskling(더스클링)</b>은 이미 기본 수록되어 있습니다. 추후 다른 종족을 허용할 경우 이곳에 추가하면 브라우저에 저장되어 즉시 테이블에 반영됩니다.</p>
+            <div class="custom-form">
+              <input type="text" id="cs-ko" placeholder="한글 종족명">
+              <input type="text" id="cs-en" placeholder="영문명 (선택)">
+              <select id="cs-rarity" aria-label="희귀도">
+                <option value="common">흔함</option>
+                <option value="uncommon">다소 드묾</option>
+                <option value="rare">희귀</option>
+                <option value="exotic" selected>극희박(이방인)</option>
+              </select>
+              <button type="button" class="btn teal sm" id="cs-add">추가</button>
+            </div>
+            <div class="custom-list" id="custom-list"></div>
+          </div>
+        </details>
+
+        <div id="step-controls" style="display:none;text-align:center;padding:8px 0">
+          <button type="button" class="btn primary" id="btn-next-step">▶ 다음 단계 열기 &amp; 굴리기</button>
+        </div>
+      </div>
+
+      <!-- Sticky Summary -->
+      <aside class="sheet-col" aria-label="완성 캐릭터 씨앗 요약">
+        <div class="summary-card">
+          <div class="summary-head">
+            <div class="eyebrow">Character Seed Sheet</div>
+            <h2 id="sum-name">—</h2>
+            <div class="sub" id="sum-subtitle">—</div>
+          </div>
+          <div class="sum-grid" id="sum-grid"></div>
+          <div class="story-box" id="sum-story"></div>
+          <div class="tag-bar" id="sum-tags"></div>
+          <div class="export-row">
+            <button type="button" class="btn primary" id="btn-copy-md">📋 마크다운 복사</button>
+            <button type="button" class="btn" id="btn-dl-md">⬇ .md 저장</button>
+            <button type="button" class="btn" id="btn-dl-json">⬇ .json 저장</button>
+            <button type="button" class="btn" onclick="window.print()">🖨 인쇄</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- ===== REFERENCE TABLES TAB ===== -->
+  <section class="ref-section" id="tab-tables" aria-label="실물 주사위용 랜덤 테이블">
+    <div class="ref-card">
+      <h3>1. D&amp;D Beyond Drops 수록 종족 안내 (캡처 반영)</h3>
+      <p>이번 캠페인에서 정식 허용된 드롭스 종족 2종입니다. 소드 코스트 근교 출신일 때는 극희박 확률로 등장하며, 해당 차원(상위 차원/페이와일드) 출신일 때는 자연스럽게 등장합니다.</p>
+      <div class="drops-grid">
+        <div class="drop-box">
+          <h4>Bariaur (바리아우르) <span class="pill dd">Beyond Drops</span></h4>
+          <p><strong>혈통 유형:</strong> 천상계(Celestial) · <strong>기본 특성:</strong> 암시야(Darkvision), 들이받기(Ram), 안정된 자세(Stable Stance), 방랑자의 본능(Wanderer's Instincts)</p>
+          <p>모험과 보물을 찾아 떠돌며, 악과 불의에 맞서는 싸움을 피하지 않는 뿔 달린 사족보행 방랑자.</p>
+        </div>
+        <div class="drop-box">
+          <h4>Duskling (더스클링) <span class="pill dd">Beyond Drops</span></h4>
+          <p><strong>혈통 유형:</strong> 요정계(Fey) · <strong>기본 특성:</strong> 암시야(Darkvision), 강화된 도약(Enhanced Jump), 내면의 마법(Inner Magic)</p>
+          <p>요정 세계(페이와일드) 황혼의 마법을 몸에 두르며 신비로운 기운을 다루는 존재.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h3>2. 출신 권역 &amp; 분위기 테이블 (현실적 1d100 기준)</h3>
+      <p>세부 마을을 고정하지 않고, 먼저 큰 분위기 권역을 굴린 뒤 지도에서 마음에 드는 예시를 고르거나 직접 창작합니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-origins"></table></div>
+    </div>
+
+    <div class="ref-card">
+      <h3>3. 이방인 · 극희박 종족 유입 사유 (1d100)</h3>
+      <p>출신 권역에 비해 드문 종족이 나오거나 타 대륙·타 차원 출신일 때 굴립니다. 결과는 방향성 씨앗이므로 세부 사연은 플레이어가 결정합니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-exotic"></table></div>
+    </div>
+
+    <div class="ref-card">
+      <h3>4. 유년기 &amp; 성장 환경 (1d16)</h3>
+      <p>비슷한 출신지라도 전혀 다른 성장 배경을 만들 수 있는 16가지 환경입니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-childhood"></table></div>
+    </div>
+
+    <div class="ref-card">
+      <h3>5. 경력 턴 사건 씨앗 (1d15)</h3>
+      <p>하인리히·트레블러식으로 나이대(1~4턴)마다 한 번씩 굴립니다. 각 사건은 두 가지 쉬운 예시와 여백 질문을 함께 제공합니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-events"></table></div>
+    </div>
+
+    <div class="ref-card">
+      <h3>6. 9개 주요 팩션 쉬운 안내 &amp; 가입 방식</h3>
+      <p>무조건 가입하지 않으며, 경력 턴마다 확률(기본 약 18~36%, 턴·레벨에 따라 상승)로 접촉 → 수습 → 정식 / 비밀 연락원 / 탈퇴 여부가 결정됩니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-factions"></table></div>
+    </div>
+
+    <div class="ref-card">
+      <h3>7. PHB (2024) 16개 배경 매칭 가이드</h3>
+      <p>배경은 랜덤 강제 대신 서사 태그 점수 TOP 3를 추천합니다.</p>
+      <div class="ref-scroll"><table class="ref-table" id="ref-bgs"></table></div>
+    </div>
+  </section>
+</main>
+
+<p class="footer-note">출신 권역 대표 예시는 <b>소드 코스트 아틀라스</b>와 <b>아비어 토릴 세계 아틀라스</b>에서, 클래스·서브클래스 상세 기능은 <b>플레이어 안내서</b>에서 바로 확인할 수 있습니다.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const wPick = items => {
+    const valid = items.filter(x => x.w > 0);
+    const total = valid.reduce((a, x) => a + x.w, 0);
+    if (!total) return valid[0]?.v ?? items[0]?.v;
+    let r = Math.random() * total;
+    for (const x of valid) { r -= x.w; if (r <= 0) return x.v; }
+    return valid[valid.length - 1].v;
+  };
+  const chance = p => Math.random() < p;
+
+  const TAG_KO = {
+    faith:'신앙', martial:'무력·군사', street:'뒷골목', scholar:'학술·기록',
+    wild:'야생', noble:'귀족·외교', trade:'상업·교역', sea:'해상',
+    art:'예술·화술', hermit:'은둔', craft:'장인·공학', occult:'신비·이계',
+    magic:'비전', justice:'질서·수호', shadow:'첩보·은신', tragic:'상흔·비극'
+  };
+
+  /* ---- 0. 출신 권역 (세부 마을 강제 X, 로어 무지 OK + 대표 예시) ---- */
+  const ORIGINS = [
+    // Local (소드 코스트 & 서부 하트랜드) — 현실적 76%
+    {id:'loc-harbor', tier:'local', page:'atlas', ko:'자유 무역 항구도시', en:'Free Trade Harbor', w:20,
+      vibe:'안개 낀 부두, 다양한 종족과 언어, 상업의 활기와 뒷골목의 그림자가 함께 숨 쉬는 거대 항구.',
+      examples:['발더스 게이트','워터딥','네버윈터','해안가 작은 어촌'],
+      tags:['trade','street','sea','martial'],
+      prompt:'이 항구에서 가장 익숙했던 소리나 냄새(생선 비린내, 술집 노래, 경비대 종소리 등)는 무엇인가요?'},
+    {id:'loc-faith', tier:'local', page:'atlas', ko:'신앙과 기사의 성채권', en:'Holy Citadel & Heartlands', w:18,
+      vibe:'성스러운 깃발과 질서, 순례자와 기사들이 오가는 강변 성도와 주변 평원 마을.',
+      examples:['엘투렐','엘투르가드 근교 농촌','보어스키르 다리','강변 자경단 마을'],
+      tags:['faith','justice','martial','wild'],
+      prompt:'그곳의 엄격한 신앙과 규율이 당신에게 안도감을 주었나요, 아니면 답답함을 주었나요?'},
+    {id:'loc-road', tier:'local', page:'atlas', ko:'교역로와 강변 상단 마을', en:'Trade Road & Caravan Towns', w:16,
+      vibe:'수많은 마차와 용병, 여행객이 스쳐 지나가는 내륙의 나루터·시장·여관 마을.',
+      examples:['스코누벨','베르더스크','대거포드','베레고스트','직접 만든 여관 마을'],
+      tags:['trade','art','street','martial'],
+      prompt:'수많은 여행자를 보며 가장 인상 깊었던 소문이나 꼭 가 보고 싶어진 곳이 있었나요?'},
+    {id:'loc-scholar', tier:'local', page:'atlas', ko:'학문 · 마법 · 공방의 도시', en:'City of Lore, Magic & Craft', w:8,
+      vibe:'도서관과 탑, 대장간과 학원이 모여 있어 책과 기술, 신비한 지식이 존중받는 환경.',
+      examples:['캔들킵','실버리문','롱새들','소드 코스트의 작은 수도원/공방'],
+      tags:['scholar','magic','craft','faith'],
+      prompt:'당신이 배웠거나 몰래 훔쳐보던 지식·기술 하나는 무엇인가요?'},
+    {id:'loc-wilds', tier:'local', page:'atlas', ko:'야생 변경 · 숲 · 황무지', en:'Frontier Woods & Moors', w:14,
+      vibe:'문명의 손길이 드문 깊은 숲, 옛 전장 평원, 바위 언덕과 외딴 개척촌.',
+      examples:['클록우드','날카로운 이빨의 숲','죽음의 땅','높은 황무지','드래곤스피어 인근'],
+      tags:['wild','hermit','tragic','martial'],
+      prompt:'자연과 위험이 맞닿은 이곳에서 살아남기 위해 꼭 지켜야 했던 불문율은 무엇인가요?'},
+
+    // Faerûn 먼 지역 (페이룬 내 이방인) — 현실적 16%
+    {id:'fae-north', tier:'faerun', page:'atlas', ko:'극북 설원 · 지하 드워프 산악권', en:'Frozen North & Dwarf Holds', w:4.2,
+      vibe:'만년설이 덮인 혹한의 변경, 혹은 깊은 산속 용광로와 성채에서 긍지를 지키는 땅.',
+      examples:['아이스윈드 데일(텐 타운즈)','미스랄 홀','미라바','시타델 아드바르'],
+      tags:['wild','craft','martial','tragic'],
+      prompt:'혹독한 추위나 깊은 갱도를 떠나 따뜻한 남쪽 교역로까지 내려온 계기는 무엇인가요?'},
+    {id:'fae-sea', tier:'faerun', page:'atlas', ko:'거친 바다와 신비로운 제도', en:'Isles & Pirate Waters', w:3.2,
+      vibe:'안개 낀 고대 자연 신앙의 섬, 북방 항해 전사의 왕국, 혹은 용병과 해적의 군도.',
+      examples:['문셰이 제도','루아심','민탄','루스칸','넬란더 제도'],
+      tags:['sea','wild','street','art'],
+      prompt:'바다(또는 섬 공동체)와 당신의 관계는 낭만인가요, 아니면 떠나온 빚·사고인가요?'},
+    {id:'fae-east', tier:'faerun', page:'atlas', ko:'동부 기사 왕국 · 내해 상업권', en:'Eastern Kingdoms & Inner Sea', w:3.6,
+      vibe:'정통 기사도와 왕실 마법사가 지키는 대국, 혹은 음모와 황금이 흐르는 내해 항구들.',
+      examples:['코미어(수자일)','셈비아','데일랜드','웨스트게이트','젠틸 킵'],
+      tags:['noble','martial','trade','shadow'],
+      prompt:'고향의 질서(또는 암흑가)에서 당신은 어떤 입장의 사람이었나요?'},
+    {id:'fae-south', tier:'faerun', page:'world', ko:'남부 사막 · 정글 · 마도 제국', en:'Southern Empires & Jungles', w:3.0,
+      vibe:'향신료와 황금, 고대 지니의 전설이 남은 사막, 공룡의 정글, 혹은 마법사가 지배하는 고원 제국.',
+      examples:['암(아스카틀라)','칼림샨','출트 반도','테이','란탄','아나우로크 사막'],
+      tags:['trade','magic','wild','occult'],
+      prompt:'이국적인 고향의 관습이나 음식, 신념 중 소드 코스트에서 낯설게 느끼는 점은 무엇인가요?'},
+    {id:'fae-underdark', tier:'faerun', page:'atlas', ko:'빛 없는 지하 심연 (언더다크)', en:'The Underdark', w:2.0,
+      vibe:'태양이 닿지 않는 거대 동굴망. 버섯 숲, 고대 폐허, 암투와 생존이 일상이었던 지하 세계.',
+      examples:['멘조베란잔','변방 지하 동굴','버려진 광산 도시'],
+      tags:['shadow','hermit','occult','tragic'],
+      prompt:'지상 세계의 태양이나 탁 트인 하늘을 처음 보았을 때 어떤 기분이었나요?'},
+
+    // Other Continents (world-atlas.html) — 현실적 5.5%
+    {id:'con-orient', tier:'continent', page:'world', ko:'동방의 대륙 (카라투르 방면)', en:'Kara-Tur', w:2.2,
+      vibe:'거대한 관료 제국, 유서 깊은 반도 왕국, 화산과 무사들의 열도, 정령과 무예가 살아 있는 동방.',
+      examples:['쇼우 룽','코료','코자쿠라 · 와'],
+      tags:['martial','scholar','noble','craft','art'],
+      prompt:'동방의 예법·가치관 중 이곳 서방 사람들과 부딪히거나 흥미롭게 느끼는 것은 무엇인가요?'},
+    {id:'con-zakhara', tier:'continent', page:'world', ko:'남방 사막 대륙 (운명의 땅)', en:'Zakhara', w:1.5,
+      vibe:'지니와 원소 마법, 해상 바자르와 향신료 무역, ‘깨달음의 율법’이 숨 쉬는 남방 대륙.',
+      examples:['후즈즈','해상 무역항','사막의 오아시스 술탄국'],
+      tags:['trade','sea','magic','faith'],
+      prompt:'운명과 환대를 중시하는 고향의 태도가 모험길에서 어떻게 드러나나요?'},
+    {id:'con-west', tier:'continent', page:'world', ko:'서부 신대륙 · 먼 섬 대륙', en:'Maztica · Anchorome · Osse · Evermeet', w:1.8,
+      vibe:'대양 너머의 밀림 제국, 개척 요새, 엘프의 성역 섬, 혹은 정령이 지배하는 미지의 땅.',
+      examples:['마즈티카','앵커롬(포트 플레임)','카타샤카','오세','에버밋(엘프 성역)'],
+      tags:['wild','sea','faith','hermit'],
+      prompt:'그렇게 먼 바다를 건너온 이야기에서 남들에게 숨기는 부분이 있다면 무엇인가요?'},
+
+    // Other Planes / Astral — 현실적 2.5%
+    {id:'pln-fey', tier:'plane', page:'world', ko:'페이와일드 · 요정의 세계', en:'Feywild', w:0.75,
+      vibe:'계절과 감정이 풍경이 되고, 시간의 흐름과 약속의 무게가 뒤틀린 황홀하고 위험한 거울 차원.',
+      examples:['황혼의 숲','요정 궁정 변방','시간이 느리게 흐르는 개울'],
+      tags:['art','magic','wild','occult'],
+      prompt:'요정의 세계에서 지내다 보니 필멸자의 세계에서 유독 이상하게 느껴지는 규칙은?'},
+    {id:'pln-shadow', tier:'plane', page:'world', ko:'섀도우펠 · 공포의 안개 영역', en:'Shadowfell / Domains of Dread', w:0.55,
+      vibe:'색채와 온기가 빠진 잿빛 거울 세계, 혹은 빠져나오기 힘든 고딕 공포의 안개 속 영역.',
+      examples:['그림자 성채','안개 낀 외딴 계곡(레이븐로프트풍)'],
+      tags:['shadow','tragic','occult','hermit'],
+      prompt:'그 차가운 곳을 떠난 지금, 당신이 특히 소중히 여기는 따뜻한 기억 하나는?'},
+    {id:'pln-astral', tier:'plane', page:'world', ko:'아스트랄 해 · 은빛 허공 (스펠재머)', en:'Astral Sea / Wildspace', w:0.45,
+      vibe:'별과 은빛 안개 사이를 마법 범선(스펠재머)이 항해하는 끝없는 우주적 바다.',
+      examples:['떠도는 바위 요새 항구','은빛 항로의 상선/순찰선'],
+      tags:['sea','magic','scholar','occult'],
+      prompt:'별 바다의 광활함을 본 당신에게, 작은 도시들의 다툼은 어떻게 보이나요?'},
+    {id:'pln-inner', tier:'plane', page:'world', ko:'원소 차원 · 문의 도시 시길', en:'Inner Planes / Sigil', w:0.45,
+      vibe:'불·물·바람·대지의 정령 도시, 혹은 다중우주의 모든 포털이 만나는 기묘한 교차 도시.',
+      examples:['황동 도시(불의 차원)','문의 도시 시길','메카누스 · 림보 변경'],
+      tags:['magic','trade','craft','street'],
+      prompt:'수많은 차원문이 열리던 곳에서 왜 하필 지금 토릴(소드 코스트)에 발을 묶이게 됐나요?'},
+    {id:'pln-outer', tier:'plane', page:'world', ko:'천상계 · 하계 (상위/하위 차원)', en:'Upper / Lower Planes', w:0.30,
+      vibe:'빛과 정의의 천상계, 혹은 계약과 불길이 오가는 하계 출신. (※ 하계 출신은 DM 협의 권장)',
+      examples:['빛의 변경(셀레스티아·아르보레아)','하계의 경계지(아웃랜드·지옥 외곽)'],
+      tags:['faith','justice','occult','tragic'],
+      prompt:'초월적 질서나 혼돈을 겪은 존재가 평범한 필멸자들과 함께 걷는 이유는 무엇인가요?'}
+  ];
+
+  /* ---- 1. 종족 (PHB24 10 + MPMM 30 + SJ 6 + RL 3 + Beyond Drops 2 = 51종) ---- */
+  const BASE_SPECIES = [
+    // PHB 2024 (10)
+    {id:'human', ko:'인간', en:'Human', src:'PHB24', rarity:'common', native:['local','faerun','continent','plane'], lineages:['일반'], nm:'human', tags:[], desc:'적응력과 야망, 다양성이 뛰어난 페이룬에서 가장 흔한 종족.'},
+    {id:'elf', ko:'엘프', en:'Elf', src:'PHB24', rarity:'common', native:['local','faerun','continent','loc-scholar','loc-wilds','fae-east'], lineages:['하이 엘프','우드 엘프','드로우'], nm:'elf', tags:['magic','art'], desc:'긴 수명과 예민한 감각을 지닌 고대의 민족. (하이/우드/드로우)'},
+    {id:'dwarf', ko:'드워프', en:'Dwarf', src:'PHB24', rarity:'common', native:['local','faerun','fae-north','loc-scholar'], lineages:['일반(방패·황금)'], nm:'dwarf', tags:['craft','martial'], desc:'강인한 체력과 장인 정신, 약속과 명예를 중시하는 석재의 민족.'},
+    {id:'halfling', ko:'하플링', en:'Halfling', src:'PHB24', rarity:'common', native:['local','faerun','loc-road','loc-harbor'], lineages:['라이트풋·스타우트'], nm:'small', tags:['trade','street'], desc:'작은 체구지만 유쾌하고 운이 좋으며, 어디서든 공동체를 잘 이루는 여행자들.'},
+    {id:'gnome', ko:'노움', en:'Gnome', src:'PHB24', rarity:'common', native:['local','faerun','loc-scholar','fae-south'], lineages:['숲 노움','바위 노움'], nm:'small', tags:['craft','scholar'], desc:'호기심과 발명, 자연과 환영 마법을 사랑하는 쾌활한 소인족.'},
+    {id:'dragonborn', ko:'드래곤본', en:'Dragonborn', src:'PHB24', rarity:'uncommon', native:['faerun','local','continent'], lineages:['금속룡 혈통','채색룡 혈통'], nm:'dragon', tags:['martial','noble'], desc:'용의 혈통과 브레스 무기를 물려받은 긍지 높은 파충류형 전사 민족.'},
+    {id:'goliath', ko:'골리앗', en:'Goliath', src:'PHB24', rarity:'uncommon', native:['fae-north','local','faerun'], lineages:['구름','화염','서리','언덕','돌','폭풍 거인 혈통'], nm:'goliath', tags:['wild','martial'], desc:'거인의 자취를 지닌 장대한 체격의 경쟁심 강한 설산·고원 민족.'},
+    {id:'orc', ko:'오크', en:'Orc', src:'PHB24', rarity:'common', native:['local','faerun','fae-north'], lineages:['일반'], nm:'orc', tags:['martial','wild'], desc:'강인한 지구력과 뜨거운 열정으로 험지를 헤쳐 나가는 민족.'},
+    {id:'tiefling', ko:'티플링', en:'Tiefling', src:'PHB24', rarity:'uncommon', native:['local','faerun','pln-outer','loc-harbor'], lineages:['지옥(Infernal)','심연(Abyssal)','명계(Chthonic)'], nm:'fiend', tags:['occult','street'], desc:'뿔과 꼬리 등 하계의 흔적을 혈통에 지닌 존재. (편견을 극복하거나 이용함)'},
+    {id:'aasimar', ko:'아시마르', en:'Aasimar', src:'PHB24', rarity:'rare', native:['loc-faith','pln-outer','local','faerun'], lineages:['천상 혈통'], nm:'fiend', tags:['faith','justice'], desc:'천상계의 빛과 사명을 희미하게 품고 태어난 귀한 혈통의 필멸자.'},
+
+    // D&D Beyond Drops (2 — 캡처 확인 완료)
+    {id:'bariaur', ko:'바리아우르', en:'Bariaur', src:'DD', rarity:'exotic', native:['pln-outer','pln-inner'], lineages:['천상계 혈통(Celestial)'], nm:'goliath', tags:['justice','wild','faith'], desc:'모험과 보물을 찾아 떠돌며 악과 불의를 못 지나치는 뿔 달린 사족보행 방랑자. (특성: 암시야, 들이받기, 안정된 자세, 방랑자의 본능)'},
+    {id:'duskling', ko:'더스클링', en:'Duskling', src:'DD', rarity:'exotic', native:['pln-fey'], lineages:['요정계 혈통(Fey)'], nm:'elf', tags:['magic','shadow','art','wild'], desc:'페이와일드 황혼의 마법을 몸에 두르며 신비로운 효과를 다루는 존재. (특성: 암시야, 강화된 도약, 내면의 마법)'},
+
+    // MPMM (30)
+    {id:'aarakocra', ko:'아라코크라', en:'Aarakocra', src:'MPMM', rarity:'rare', native:['fae-south','con-west','pln-inner'], lineages:['일반'], nm:'beast', tags:['wild'], desc:'하늘과 바람을 사랑하는 날개 달린 새 인간.'},
+    {id:'bugbear', ko:'버그베어', en:'Bugbear', src:'MPMM', rarity:'rare', native:['loc-wilds','fae-north','pln-fey'], lineages:['일반'], nm:'orc', tags:['wild','shadow'], desc:'긴 팔과 큰 덩치에도 기척 없이 움직이는 요정계 계보의 거구.'},
+    {id:'centaur', ko:'켄타우로스', en:'Centaur', src:'MPMM', rarity:'rare', native:['loc-wilds','pln-fey','fae-east'], lineages:['일반'], nm:'goliath', tags:['wild'], desc:'인간의 상체와 말의 하체를 지닌 초원과 숲의 자유로운 유목민.'},
+    {id:'changeling', ko:'체인질링', en:'Changeling', src:'MPMM', rarity:'rare', native:['pln-fey','pln-inner','loc-harbor'], lineages:['일반'], nm:'elf', tags:['shadow','street'], desc:'타인의 외모를 자유롭게 바꾸는 변신 능력자. 진짜 얼굴은 늘 비밀.'},
+    {id:'deep-gnome', ko:'딥 노움', en:'Deep Gnome', src:'MPMM', rarity:'rare', native:['fae-underdark','fae-north'], lineages:['스버프네블린'], nm:'small', tags:['craft','shadow'], desc:'지하 심연에서 보석과 은밀한 생존술을 익힌 지하 노움.'},
+    {id:'duergar', ko:'두에르가', en:'Duergar', src:'MPMM', rarity:'rare', native:['fae-underdark','fae-north'], lineages:['일반'], nm:'dwarf', tags:['craft','shadow','martial'], desc:'어두운 지하에서 끈기와 정신력을 단련한 잿빛 드워프.'},
+    {id:'eladrin', ko:'엘라드린', en:'Eladrin', src:'MPMM', rarity:'exotic', native:['pln-fey','con-west'], lineages:['봄','여름','가을','겨울'], nm:'elf', tags:['art','magic'], desc:'사계절의 감정에 따라 모습이 변하는 페이와일드의 엘프.'},
+    {id:'fairy', ko:'페어리', en:'Fairy', src:'MPMM', rarity:'exotic', native:['pln-fey','fae-sea'], lineages:['일반'], nm:'small', tags:['magic','art'], desc:'날개를 지닌 작은 크기의 유쾌하고 신비로운 요정.'},
+    {id:'firbolg', ko:'퍼볼그', en:'Firbolg', src:'MPMM', rarity:'rare', native:['loc-wilds','fae-sea','pln-fey'], lineages:['일반'], nm:'goliath', tags:['wild','hermit'], desc:'숲의 균형을 조용히 돌보는 거대하고 온화한 숲의 수호자.'},
+    {id:'air-genasi', ko:'에어 제나시', en:'Air Genasi', src:'MPMM', rarity:'rare', native:['fae-south','con-zakhara','pln-inner'], lineages:['바람 원소'], nm:'desert', tags:['magic'], desc:'바람과 하늘의 정령 기운이 깃든 원소 혈통.'},
+    {id:'earth-genasi', ko:'어스 제나시', en:'Earth Genasi', src:'MPMM', rarity:'rare', native:['fae-south','con-zakhara','pln-inner','fae-underdark'], lineages:['대지 원소'], nm:'desert', tags:['craft'], desc:'돌과 대지의 묵직한 기운이 깃든 원소 혈통.'},
+    {id:'fire-genasi', ko:'파이어 제나시', en:'Fire Genasi', src:'MPMM', rarity:'rare', native:['fae-south','con-zakhara','pln-inner'], lineages:['불 원소'], nm:'desert', tags:['magic'], desc:'불꽃과 뜨거운 열정의 정령 기운이 깃든 원소 혈통.'},
+    {id:'water-genasi', ko:'워터 제나시', en:'Water Genasi', src:'MPMM', rarity:'rare', native:['fae-south','con-zakhara','pln-inner','fae-sea'], lineages:['물 원소'], nm:'desert', tags:['sea'], desc:'파도와 안개, 깊은 바다의 기운이 깃든 원소 혈통.'},
+    {id:'githyanki', ko:'기스양키', en:'Githyanki', src:'MPMM', rarity:'exotic', native:['pln-astral','pln-inner'], lineages:['일반'], nm:'planar', tags:['martial','occult'], desc:'아스트랄 해에서 은검을 들고 싸우는 자긍심 강한 이계 전사.'},
+    {id:'githzerai', ko:'기스제라이', en:'Githzerai', src:'MPMM', rarity:'exotic', native:['pln-inner','pln-astral'], lineages:['일반'], nm:'planar', tags:['scholar','hermit'], desc:'혼돈 속에서 정신을 단련하는 금욕적이고 철학적인 이계 수도자.'},
+    {id:'goblin', ko:'고블린', en:'Goblin', src:'MPMM', rarity:'uncommon', native:['local','faerun','loc-wilds','pln-fey'], lineages:['일반'], nm:'small', tags:['street','wild'], desc:'눈치 빠르고 끈질기며, 도시 변두리나 숲에서 살아남는 작은 민족.'},
+    {id:'harengon', ko:'하레곤', en:'Harengon', src:'MPMM', rarity:'exotic', native:['pln-fey'], lineages:['일반'], nm:'small', tags:['art','wild'], desc:'뛰어난 도약력과 자유로운 방랑 본능을 지닌 토끼형 요정계 민족.'},
+    {id:'hobgoblin', ko:'홉고블린', en:'Hobgoblin', src:'MPMM', rarity:'uncommon', native:['faerun','loc-wilds','loc-faith'], lineages:['일반'], nm:'orc', tags:['martial','justice'], desc:'규율과 전우애, 역할 분담을 중시하는 명예 지향적 전사 민족.'},
+    {id:'kenku', ko:'켄쿠', en:'Kenku', src:'MPMM', rarity:'rare', native:['loc-harbor','pln-shadow','fae-east'], lineages:['일반'], nm:'beast', tags:['street','shadow'], desc:'날지 못하는 까마귀형 민족. 소리와 말을 흉내 내며 재주가 좋다.'},
+    {id:'kobold', ko:'코볼트', en:'Kobold', src:'MPMM', rarity:'uncommon', native:['faerun','local','fae-underdark'], lineages:['일반'], nm:'small', tags:['craft','street'], desc:'용의 기운을 자랑스러워하는 작은 파충류형 공예가·생존가.'},
+    {id:'lizardfolk', ko:'리자드포크', en:'Lizardfolk', src:'MPMM', rarity:'rare', native:['fae-south','con-west','loc-wilds'], lineages:['일반'], nm:'beast', tags:['wild'], desc:'감정보다 실용적 생존을 앞세우는 습지·밀림의 파충류형 민족.'},
+    {id:'minotaur', ko:'미노타우로스', en:'Minotaur', src:'MPMM', rarity:'rare', native:['fae-sea','fae-east','pln-outer'], lineages:['일반'], nm:'goliath', tags:['martial','sea'], desc:'강력한 뿔과 방향 감각을 지닌 소 머리 형상의 항해자·전사.'},
+    {id:'satyr', ko:'새티어', en:'Satyr', src:'MPMM', rarity:'exotic', native:['pln-fey','fae-sea'], lineages:['일반'], nm:'elf', tags:['art','wild'], desc:'음악과 술, 축제를 사랑하는 염소 뿔과 발굽의 요정계 방랑자.'},
+    {id:'sea-elf', ko:'씨 엘프', en:'Sea Elf', src:'MPMM', rarity:'rare', native:['fae-sea','fae-south'], lineages:['일반'], nm:'elf', tags:['sea','wild'], desc:'파도와 심해를 집으로 삼는 바다의 엘프.'},
+    {id:'shadar-kai', ko:'샤다카이', en:'Shadar-kai', src:'MPMM', rarity:'exotic', native:['pln-shadow'], lineages:['일반'], nm:'elf', tags:['shadow','tragic'], desc:'섀도우펠의 잿빛 운명과 까마귀 여왕에 얽힌 그림자 엘프.'},
+    {id:'shifter', ko:'시프터', en:'Shifter', src:'MPMM', rarity:'rare', native:['loc-wilds','con-west','faerun'], lineages:['비스트하이드','롱투스','스위프트스트라이드','와일드헌트'], nm:'beast', tags:['wild'], desc:'야수의 피가 섞여 순간적으로 짐승 같은 특징을 드러내는 민족.'},
+    {id:'tabaxi', ko:'타박시', en:'Tabaxi', src:'MPMM', rarity:'rare', native:['fae-south','con-west','loc-harbor'], lineages:['일반'], nm:'beast', tags:['street','wild','art'], desc:'황금보다 흥미로운 이야기와 호기심을 쫓는 고양이형 방랑자.'},
+    {id:'tortle', ko:'토르틀', en:'Tortle', src:'MPMM', rarity:'rare', native:['fae-south','con-west'], lineages:['일반'], nm:'beast', tags:['hermit','sea'], desc:'단단한 등껍질을 집 삼아 느긋하게 세상을 여행하는 거북형 민족.'},
+    {id:'triton', ko:'트리톤', en:'Triton', src:'MPMM', rarity:'rare', native:['fae-sea','pln-inner'], lineages:['일반'], nm:'desert', tags:['sea','justice'], desc:'깊은 바다의 위험에서 지상을 지켜 왔다고 자부하는 수중 귀족 전사.'},
+    {id:'yuan-ti', ko:'위안티', en:'Yuan-ti', src:'MPMM', rarity:'rare', native:['fae-south','con-west'], lineages:['일반'], nm:'dragon', tags:['shadow','occult'], desc:'뱀의 형질과 차가운 이성을 지닌 고대 제국의 후예.'},
+
+    // Spelljammer (6)
+    {id:'astral-elf', ko:'아스트랄 엘프', en:'Astral Elf', src:'SJ', rarity:'exotic', native:['pln-astral'], lineages:['일반'], nm:'planar', tags:['magic','scholar','sea'], desc:'은빛 허공(아스트랄 해)에서 긴 세월을 보낸 별빛의 엘프.'},
+    {id:'autognome', ko:'오토노움', en:'Autognome', src:'SJ', rarity:'exotic', native:['pln-astral','pln-inner','fae-south'], lineages:['일반'], nm:'small', tags:['craft'], desc:'바위 노움의 공학으로 만들어진 태엽·기계 구조물 인격체.'},
+    {id:'giff', ko:'기프', en:'Giff', src:'SJ', rarity:'exotic', native:['pln-astral','pln-inner'], lineages:['일반'], nm:'goliath', tags:['martial','sea'], desc:'화약 무기와 군율, 명예를 사랑하는 거구의 하마형 우주 항해자.'},
+    {id:'hadozee', ko:'하두지', en:'Hadozee', src:'SJ', rarity:'exotic', native:['pln-astral'], lineages:['일반'], nm:'beast', tags:['sea','street'], desc:'팔과 다리 사이의 피막으로 활공하며 갑판을 누비는 원숭이형 선원.'},
+    {id:'plasmoid', ko:'플라즈모이드', en:'Plasmoid', src:'SJ', rarity:'exotic', native:['pln-astral','pln-inner'], lineages:['일반'], nm:'planar', tags:['occult'], desc:'형태를 자유롭게 늘리고 바꾸며 살아가는 점액질 지성체.'},
+    {id:'thri-kreen', ko:'스리크린', en:'Thri-kreen', src:'SJ', rarity:'exotic', native:['pln-astral','fae-south'], lineages:['일반'], nm:'planar', tags:['wild','hermit'], desc:'네 개의 팔과 텔레파시로 소통하는 사마귀형 유목 민족.'},
+
+    // Ravenloft (3)
+    {id:'dhampir', ko:'담피르', en:'Dhampir', src:'RL', rarity:'exotic', native:['pln-shadow'], lineages:['흡혈의 계보'], nm:'fiend', tags:['tragic','shadow','occult'], desc:'산 자와 언데드의 경계에 서서 기이한 갈증을 품은 존재.'},
+    {id:'hexblood', ko:'헥스블러드', en:'Hexblood', src:'RL', rarity:'exotic', native:['pln-shadow','pln-fey','loc-wilds'], lineages:['마녀 계약 계보'], nm:'fiend', tags:['occult','hermit'], desc:'옛 마녀(해그)의 계약이나 저주에 닿아 머리에 기이한 관을 지닌 존재.'},
+    {id:'reborn', ko:'리본', en:'Reborn', src:'RL', rarity:'exotic', native:['pln-shadow','loc-wilds'], lineages:['되살아난 자'], nm:'fiend', tags:['tragic','occult'], desc:'죽음의 문턱에서 되살아났으나 이전 기억의 조각이 흐릿한 존재.'}
+  ];
+
+  const EXOTIC_REASONS = [
+    {id:'parents', w:28, label:'부모·조상이 이방인', text:'가족 중 누군가가 먼 땅이나 다른 차원에서 건너와 정착했고, 당신은 이곳에서 자랐다.', prompt:'부모는 왜 정착했고, 고향 이야기를 당신에게 얼마나 들려주었나요?'},
+    {id:'shipwreck', w:20, label:'항해 · 차원 조난 / 난파', text:'거친 폭풍이나 오작동한 차원 균열(스펠재머·포털 사고) 탓에 낯선 이곳에 홀로 떨어졌다.', prompt:'함께하던 선원·동료는 모두 어디로 갔나요? 고향으로 돌아갈 방법이 있나요?'},
+    {id:'voluntary', w:24, label:'자발적 이주 · 파견 · 견문', text:'상단 호위, 사절단 수행, 성인식 여행, 혹은 순수한 호기심으로 직접 긴 길을 건너왔다.', prompt:'당신이 여기까지 감수하고 찾아오려던 단 하나의 목적은 무엇인가요?'},
+    {id:'flee', w:18, label:'도주 · 추방 · 피난', text:'고향의 암투, 감당하기 힘든 죄와 빚, 혹은 추격을 피해 가장 먼 변경으로 몸을 피했다.', prompt:'누구로부터, 혹은 무엇으로부터 도망쳐 왔나요? 아직 추격자가 남아 있나요?'},
+    {id:'awaken', w:10, label:'초자연적 각성 · 계약 · 변이', text:'원래 평범한 지역민이었지만 저주·유물·강령 의식·차원 폭풍을 겪으며 현재의 몸이 되었다.', prompt:'변화가 일어나기 전의 삶으로 돌아가고 싶나요, 아니면 새 모습을 받아들였나요?'}
+  ];
+
+  /* ---- 2. 참고 이름 ---- */
+  const NAMES = {
+    human:{m:['오언','로완','케일럽','다몬','가렛','마르쿠스','알드릭','토마스','에드윈','로렌스'],f:['클라라','엘레나','세라','마이라','아이리스','리나','헬렌','캐서린','노라','미라'],n:['로빈','애쉬','모건','제이드','엘리스','사샤','카엘'],s:['할로우','아쉬우드','리버사이드','브룩스','스톤웰','콜번','던바','블랙우드','밀러','하트']},
+    elf:{m:['아에렌','캘린','탈리스','실라스','에리온','벨라르','파엘린'],f:['엘라라','실바나','리리아','아리아','세레스','미리엘','탈리아'],n:['카에렌','세린','루멘','아스텔','오린'],s:['문위스퍼','실버리프','스타브리즈','던송','미스트보우','윈드워커']},
+    dwarf:{m:['토르그림','발린','브로르','두린','하랄드','카즈단','울프릭'],f:['헬가','브룬힐드','다그니','아스트리드','카트린','프레야'],n:['스톤','바르드','토르'],s:['아이언피스트','코퍼해머','스톤실드','파이어비어드','오크안빌']},
+    small:{m:['마일로','핀','올리버','토비','피핀','로리','브람'],f:['로지','위니','피오나','벨라','클로버','데이지','틸리'],n:['브램블','페블','버턴','루'],s:['티리프','언더힐','그린보틀','라이트스텝','코퍼팟']},
+    dragon:{m:['발라사르','아리한','도나르','크리브','토르인'],f:['미쉬안','아크라','코라','사라','파리드'],n:['라쉬','제드','바하르'],s:['클레신시알로르','킴바투울','미야스탄','케페쉬크몰릭']},
+    fiend:{m:['아크메노스','몰록','다미안','카시아스','루시안'],f:['릴리스','모르가나','발레리아','칼리스타','아스트라'],n:['희망','재','약속','침묵','그림자','성화','속죄'],s:['본','나이트베일','아쉬크라운','더스크']},
+    orc:{m:['그롬','토르크','바르가스','드락','카르그'],f:['그리마','바가','쉐다','모르','타라'],n:['스카','애쉬','클로우'],s:['브로큰터스크','레드스카','블랙스피어','아이언조']},
+    goliath:{m:['아우칸','가우스','쿠온','토가','우타르'],f:['마네오','나알라','바우나','쿠라','탈라'],n:['윈드피크','스톤아이','그리드'],s:['스카이워커','피크러너','베어클로우','콜드브레이커']},
+    beast:{m:['키트','크릭','래즈','핀치','제트'],f:['블로섬','스카이','에코','위스퍼','스파크'],n:['빗방울','새벽깃털','붉은달','바람결','부싯돌'],s:['트레일','포그','리프','하트']},
+    oriental:{m:['지안','렌','켄지','도윤','서준','하루','타케시'],f:['메이','수아','하나','서연','아야','린','지우'],n:['하늘','류','유키','솔'],s:['린','사토','김','진','타카하시','이','장']},
+    desert:{m:['타리크','자이드','파리드','카림','아미르'],f:['사미라','야스민','나디아','라일라','자하라'],n:['사막바람','별빛','누르','사파'],s:['알카림','이븐자드','알사라프','자하르']},
+    planar:{m:['제리온','카엘리스','제르투','아스트리움','솔라리스'],f:['니크스','세라피나','베스퍼','이리스','자일라'],n:['제논','루멘','보이드','코다','에테르'],s:['스타차트','기어스핀','드리프트','플럭스','게이트']}
+  };
+
+  /* ---- 3. 유년기 성장 환경 (16종 — 로어 무지 OK + 질문) ---- */
+  const CHILDHOOD = [
+    {id:'farm', ko:'변방의 자급자족 농가 · 목장', desc:'날씨와 야수의 변덕을 버티며 근면함과 생존 감각을 몸에 익혔다.', prompt:'평온했던 들판을 떠나게 만든 계기는 단순한 지루함인가요, 아니면 어떤 위기인가요?', tags:['wild','craft'], cls:['ranger','druid','barbarian','fighter'], bond:['가족 · 이웃 어른','고향에서 땅을 가꾸며 당신의 소식을 기다리는 사람']},
+    {id:'slum', ko:'도시의 뒷골목과 시장', desc:'눈치, 빠른 발, 말재주와 뒷골목 의리가 생존의 전부였다.', prompt:'지금도 절대 버리지 못한 뒷골목 습관 하나는 무엇인가요?', tags:['street','shadow'], cls:['rogue','bard','warlock','monk'], bond:['어릴 적 의형제/단짝','함께 골목을 버티던 옛 친구']},
+    {id:'temple', ko:'신전 · 수도원 · 성소', desc:'경전과 규율, 혹은 교리에 대한 조용한 의문 속에서 성장했다.', prompt:'아직도 소중히 여기는 가르침과, 의심이 남은 가르침은 각각 무엇인가요?', tags:['faith','scholar'], cls:['cleric','paladin','monk'], bond:['은사 사제 · 선배','신전에서 당신을 거두어 가르친 이']},
+    {id:'guild', ko:'장인 길드 공방 · 대장간', desc:'쇠망치 소리, 잉크 냄새, 완벽을 요구하는 스승 밑에서 기술을 갈고닦았다.', prompt:'가장 처음 스스로 만들어 낸 자랑스러운 물건(또는 크게 망친 물건)은?', tags:['craft','trade'], cls:['artificer','fighter','wizard'], bond:['도제 스승 · 동료 장인','실력을 두고 다투거나 가르쳐 준 공방 인연']},
+    {id:'noble', ko:'몰락 직전(또는 암투 속)의 명문가', desc:'화려한 예법 뒤에 빚과 체면, 권력 다툼이 도사리던 저택에서 자랐다.', prompt:'가문의 이름을 앞세우고 싶나요, 아니면 최대한 숨기고 싶나요?', tags:['noble','art'], cls:['bard','paladin','fighter','sorcerer','rogue'], bond:['집사 · 혈육','가문의 체면이나 비밀을 함께 아는 사람']},
+    {id:'troupe', ko:'유랑 극단 · 떠돌이 상단', desc:'한곳에 오래 정착하지 않고 축제와 장터, 낯선 도시들을 전전했다.', prompt:'유랑하던 시절 배운 재주 하나(노래, 곡예, 흥정, 요술 등)는?', tags:['art','trade'], cls:['bard','rogue','ranger'], bond:['단장 · 옛 단원','다른 도시 어딘가에서 아직 무대를 올리는 동료']},
+    {id:'barracks', ko:'국경 수비대 · 용병단 막사', desc:'어린 시절부터 칼날 위에서 전우애와 냉혹한 현실을 먼저 배웠다.', prompt:'명령과 양심이 충돌했던 첫 기억이 있나요?', tags:['martial','justice'], cls:['fighter','barbarian','paladin','ranger'], bond:['선배 부사관 · 전우','첫 실전을 함께 버틴 병사']},
+    {id:'ship', ko:'무역선 · 해적선 · 항해 선단', desc:'갑판 위에서 별과 폭풍을 보며 거친 바다(또는 하늘)의 법칙을 익혔다.', prompt:'다시 뭍으로 올라오기로 결심한 사건이나 약속은 무엇인가요?', tags:['sea','trade','street'], cls:['rogue','fighter','bard','druid'], bond:['옛 선장 · 선배 선원','폭풍 속에서 서로 목숨을 빚진 인연']},
+    {id:'academy', ko:'마법 학원 · 대도서관 서고', desc:'먼지 쌓인 양피지와 끝없는 논쟁, 비전 지식에 파묻혀 자랐다.', prompt:'당신이 궁금해하면서도 끝내 풀지 못한 질문 하나는 무엇인가요?', tags:['scholar','magic'], cls:['wizard','artificer','cleric','sorcerer'], bond:['동문 · 지도 학자','선의의 경쟁자였거나 편지를 주고받는 학자']},
+    {id:'wilds', ko:'외딴 오지 · 폐허 · 깊은 동굴', desc:'세상의 소음에서 떨어진 곳에서 스승이나 소수의 무리와 숨어 지냈다.', prompt:'당신을 키운 사람은 왜 세상과 등을 지고 숨어 살았을까요?', tags:['wild','hermit','tragic'], cls:['druid','ranger','barbarian','warlock'], bond:['양육자 · 은둔자 스승','오지에서 당신을 길러 준 미스터리한 은인']},
+    {id:'blackmarket', ko:'지하 암시장 · 밀수 네트워크', desc:'금지된 물건과 위험한 정보가 오가는 그늘 속에서 성장했다.', prompt:'조직의 손을 완전히 떠났나요, 아니면 아직 작은 끈이 남아 있나요?', tags:['street','shadow','trade'], cls:['rogue','warlock','bard'], bond:['정보 브로커 · 중개인','서로 빚과 비밀을 쥔 위험한 지인']},
+    {id:'lab', ko:'괴짜 마법사·연금술사의 실험실', desc:'심부름꾼이나 조수, 혹은 기묘한 마법 사고의 당사자로 유년을 보냈다.', prompt:'그 실험실 때문에 지금도 남아 있는 사소한 버릇이나 흔적은?', tags:['magic','craft','occult'], cls:['artificer','sorcerer','wizard','warlock'], bond:['괴짜 스승','무모하지만 천재적인 옛 연구실 주인']},
+    {id:'cult', ko:'비밀 결사 · 광신도 교단 내부', desc:'바깥세상이 모르는 금기와 의식을 일상처럼 배우며 자랐다(현재는 의문/탈퇴).', prompt:'교단의 교리 중 어느 순간 ‘이건 틀렸다’고 깨달았나요?', tags:['occult','faith','shadow','tragic'], cls:['warlock','cleric','rogue','sorcerer'], bond:['탈퇴 동지','함께 비밀과 의심을 나눈 친구']},
+    {id:'nomad', ko:'초원 · 사막 · 빙원의 유목 부족', desc:'계절과 사냥감을 따라 이동하는 공동체에서 강한 유대를 배웠다.', prompt:'정착한 도시 생활에서 가장 이해하기 어려운 점은 무엇인가요?', tags:['wild','martial'], cls:['ranger','barbarian','druid','monk'], bond:['부족 전사 · 친구','성인식을 함께 치른 동반자']},
+    {id:'inn', ko:'교역로의 번화한 여관 · 주점', desc:'온갖 종족의 허세와 고민, 비밀 이야기를 엿들으며 자랐다.', prompt:'단골손님에게서 주워들은 이야기 중 아직도 잊지 못하는 것은?', tags:['trade','art','street'], cls:['bard','rogue','fighter'], bond:['여관 주인 · 단골','어릴 적부터 당신을 아껴 준 어른']},
+    {id:'arena', ko:'검투장 · 지하 격투 클럽', desc:'관중의 함성 속에서 피와 땀으로 살아남으며 자유를 꿈꿨다.', prompt:'이제 더 이상 링 위에 설 필요가 없는데도 계속 싸우는 이유는?', tags:['martial','art','tragic'], cls:['fighter','barbarian','monk','rogue'], bond:['과거의 맞수','생사를 겨루다 깊은 존중이 생긴 옛 상대']}
+  ];
+
+  /* ---- 4. 클래스 & 서브클래스 (guide.html 직렬 추출) ---- */
+  const CLASSES = [{"id":"barbarian","ko":"바바리안","en":"Barbarian","glyph":"⚔","stat":"근력 · 건강","role":"전열 · 근접 피해","summary":"격노와 압도적인 신체 능력으로 전장을 돌파하며 동료를 위해 앞에 서는 전사.","subs":[{"ed":"24","en":"Path of the Berserker","ko":"광전사의 길","book":"PHB","desc":"거침없는 격노로 적을 몰아붙이는 정면 돌파형 전사.","note":""},{"ed":"24","en":"Path of the Wild Heart","ko":"야생 심장의 길","book":"PHB","desc":"야생 동물의 영적 힘을 빌려 저항력과 기동성을 얻는 전사.","note":""},{"ed":"24","en":"Path of the World Tree","ko":"세계수의 길","book":"PHB","desc":"세계수의 힘으로 동료를 보호하고 적의 위치를 통제한다.","note":""},{"ed":"24","en":"Path of the Zealot","ko":"광신도의 길","book":"PHB","desc":"신성한 열망으로 상처와 죽음에 맞서는 종교적 전사.","note":""},{"ed":"24","en":"Path of the Demonshard","ko":"마석의 길","book":"FOE","desc":"마족의 정수가 깃든 마석을 몸에 심어 격노와 결합한다. 지옥 또는 심연에서 비롯된 힘의 기원은 DM과 함께 설정한다.","note":""},{"ed":"24","en":"Path of the Spiritual Guardian","ko":"영혼수호자의 길","book":"WOW","desc":"조상과 자연의 영혼을 불러 적의 공격을 방해하고 동료를 수호하는 전사. 북부의 우스가르 부족 전사나 선조의 영혼을 받드는 수호자로 설정할 수 있다.","note":""},{"ed":"24","en":"Path of the Elements","ko":"원소의 길","book":"WOW","desc":"격노에 냉기·화염·번개를 실어 연쇄적으로 원소의 힘을 폭발시키는 전사. 자연의 원초적인 힘과 교감하는 전사 또는 원소 차원의 영향을 받은 인물.","note":""},{"ed":"24","en":"Path of the Storm Herald","ko":"폭풍 전령의 길","book":"UA25","desc":"격노를 사막·바다·동토의 폭풍 오라로 변환해 주변 적을 압도하고 동료를 보호하는 전사.","note":""},{"ed":"14","en":"Path of the Giant","ko":"거인의 길","book":"BIG","desc":"거인의 원초적인 힘으로 몸집과 투척 전투를 강화하는 전사.","note":""}]},{"id":"bard","ko":"바드","en":"Bard","glyph":"♫","stat":"매력","role":"지원 · 협상 · 제어","summary":"이야기, 음악, 웅변과 마법으로 동료를 고무하며 사람의 마음과 전황을 움직이는 모험가.","subs":[{"ed":"24","en":"College of Dance","ko":"춤 학파","book":"PHB","desc":"춤과 움직임을 마법처럼 활용하며 기동성과 몸놀림으로 동료를 지원한다.","note":""},{"ed":"24","en":"College of Glamour","ko":"매혹 학파","book":"PHB","desc":"요정계의 매혹과 존재감으로 적을 현혹하고 아군을 격려한다.","note":""},{"ed":"24","en":"College of Lore","ko":"전승 학파","book":"PHB","desc":"폭넓은 지식과 마법으로 이야기의 비밀을 밝혀낸다.","note":""},{"ed":"24","en":"College of Spirits","ko":"영혼 학파","book":"RV","desc":"망자와 전승의 목소리를 매개로 신비한 이야기를 현실에 불러온다.","note":""},{"ed":"24","en":"College of the Moon","ko":"달 학파","book":"FR","desc":"달과 오래된 전승에 담긴 마법을 노래와 영감으로 표현한다.","note":""},{"ed":"24","en":"College of Valor","ko":"용맹 학파","book":"PHB","desc":"무기와 노래를 함께 사용하며 전투의 선봉에서 아군을 북돋운다.","note":""},{"ed":"24","en":"College of Arcanists","ko":"비전 학파","book":"HB","desc":"이야기의 마법을 서예, 호신구와 전투 부적에 담아 동료를 지원한다.","note":""},{"ed":"24","en":"College of Cuisine","ko":"요리 학파","book":"H2","desc":"요리와 식재료를 매개로 동료에게 영감과 활력을 제공한다.","note":""},{"ed":"14","en":"College of Creation","ko":"창조 학파","book":"TCE","desc":"창조의 노래로 물질을 만들어 내거나 사물에 생명을 불어넣는다.","note":""},{"ed":"14","en":"College of Eloquence","ko":"웅변 학파","book":"TCE","desc":"논리와 수사, 탁월한 언변으로 협상과 마법을 강화한다.","note":""},{"ed":"14","en":"College of Swords","ko":"검술 학파","book":"XGE","desc":"검술과 공연을 결합해 화려한 기술로 전장에서 활약한다.","note":""},{"ed":"14","en":"College of Whispers","ko":"속삭임 학파","book":"XGE","desc":"비밀과 공포, 신분의 가면을 도구로 삼는 음모 전문 바드.","note":""},{"ed":"14","en":"College of Fleshweaving","ko":"살점재봉학파","book":"H1","desc":"생체마법과 정교한 기술로 살과 외형을 다루는 바드.","note":"파트너 구판 기능은 캐릭터 빌더에서 확인"},{"ed":"24","en":"College of the Dirge Singer","ko":"애가 학파","book":"EE","desc":"전몰자와 옛 전쟁의 이야기를 노래하며 동료를 지휘하고 고무한다.","note":""},{"ed":"24","en":"College of Wands","ko":"마법봉 학파","book":"FOE","desc":"마법봉을 통해 소마법과 영감을 정밀하게 운용한다.","note":""}]},{"id":"cleric","ko":"클레릭","en":"Cleric","glyph":"✦","stat":"지혜","role":"회복 · 지원 · 신성 피해","summary":"신과 신앙, 신성한 원칙에서 힘을 받아 치유와 기적을 사용하고 불의에 맞선다.","subs":[{"ed":"24","en":"Arcana Domain","ko":"비전 권역","book":"AU","desc":"신성과 비전 마법의 접점에 서서 마법의 힘과 비밀을 탐구한다.","note":""},{"ed":"24","en":"Grave Domain","ko":"무덤 권역","book":"RV","desc":"삶과 죽음의 경계를 지키고 부자연스러운 죽음과 언데드에 맞선다.","note":""},{"ed":"24","en":"Knowledge Domain","ko":"지식 권역","book":"FR","desc":"지식, 기억, 조사와 예언을 신앙의 힘으로 끌어낸다.","note":""},{"ed":"24","en":"Life Domain","ko":"생명 권역","book":"PHB","desc":"치유와 생명의 보전을 중시하는 파티의 회복 전문가.","note":""},{"ed":"24","en":"Light Domain","ko":"빛 권역","book":"PHB","desc":"성스러운 빛과 불꽃으로 어둠을 몰아내고 동료를 지킨다.","note":""},{"ed":"24","en":"Trickery Domain","ko":"기만 권역","book":"PHB","desc":"환영과 속임수, 교란을 통해 위험을 피하고 적을 혼란시킨다.","note":""},{"ed":"24","en":"War Domain","ko":"전쟁 권역","book":"PHB","desc":"무기와 전쟁의 신성을 결합하여 전장에서 정의나 질서를 구현한다.","note":""},{"ed":"24","en":"Commerce Domain","ko":"상업 권역","book":"FOE","desc":"거래와 교역, 부와 약속의 신성함을 중시하는 성직자.","note":""},{"ed":"24","en":"Hunt Domain","ko":"사냥 권역","book":"H2","desc":"추적과 사냥의 권능으로 위협을 찾아내고 동료를 사냥터에서 인도한다.","note":""},{"ed":"24","en":"Mind Domain","ko":"정신 권역","book":"EE","desc":"정신과 의지를 신성한 힘으로 다루며 마음의 세계를 탐구한다.","note":""},{"ed":"24","en":"Discipline Domain","ko":"수양 권역","book":"WOW","desc":"빛과 어둠, 공격과 회복 사이의 균형을 추구하며 적을 공격하는 동시에 동료를 치유하고 보호하는 성직자.","note":"허용. 자신의 신앙과 교리를 설정하고, 보호막·회복의 발동 조건과 자원 소모는 원문을 사용한다."},{"ed":"24","en":"Shadow Domain","ko":"암흑 권역","book":"WOW","desc":"그림자와 죽음의 힘을 이용해 적의 정신과 생명력을 공격하는 성직자. 어둠의 권능을 받아들인 신앙인이나 이를 위험한 적에게 돌려주는 사제로 연출할 수 있다.","note":"허용. 신앙 및 조직과의 관계, 동료와 협력하는 이유를 DM과 정한다."},{"ed":"24","en":"Freedom Domain","ko":"자유 권역","book":"UA26U","desc":"속박과 억압을 끊어내고 동료에게 해방과 기동력을 부여하는 해방의 성직자.","note":""},{"ed":"14","en":"Death Domain","ko":"죽음 권역","book":"DMG","desc":"죽음과 쇠락의 힘을 다루는 어둡거나 엄격한 신앙의 성직자.","note":"DMG의 NPC·악성 옵션 출신. 신앙과 파티 협력 동기 사전 협의"},{"ed":"14","en":"Forge Domain","ko":"대장간 권역","book":"XGE","desc":"대장간과 창조의 불꽃, 무기와 갑옷을 신성한 축복으로 강화한다.","note":""},{"ed":"14","en":"Order Domain","ko":"질서 권역","book":"TCE","desc":"법과 질서, 명령과 규율을 신성한 힘으로 뒷받침한다.","note":""},{"ed":"14","en":"Peace Domain","ko":"평화 권역","book":"TCE","desc":"유대와 조화의 힘으로 동료들의 행동과 생존력을 돕는다.","note":""},{"ed":"14","en":"Twilight Domain","ko":"황혼 권역","book":"TCE","desc":"어둠과 빛의 경계에서 동료를 감싸고 안전한 피난처를 제공한다.","note":""}]},{"id":"druid","ko":"드루이드","en":"Druid","glyph":"❧","stat":"지혜","role":"제어 · 회복 · 변신","summary":"자연, 정령, 야생의 균형과 연결되어 다양한 마법과 변신으로 환경을 다루는 수호자.","subs":[{"ed":"24","en":"Circle of the Land","ko":"대지의 회합","book":"PHB","desc":"다양한 환경과 자연 마법에 숙달된 전통적인 드루이드.","note":""},{"ed":"24","en":"Circle of the Moon","ko":"달의 회합","book":"PHB","desc":"강력한 야생 변신을 통해 전열에서 싸우는 변신 전문가.","note":""},{"ed":"24","en":"Circle of the Sea","ko":"바다의 회합","book":"PHB","desc":"파도와 폭풍의 힘을 이용해 적을 밀어내고 전장을 조절한다.","note":""},{"ed":"24","en":"Circle of the Stars","ko":"별의 회합","book":"PHB","desc":"별자리와 천체에서 힘을 빌려 치유, 공격, 집중력에 도움을 얻는다.","note":""},{"ed":"24","en":"Circle of Vermin","ko":"해수(害獸)의 회합","book":"DD","desc":"쥐 떼, 벌레 등 도시와 폐허에서 번성하는 해수를 거느리는 드루이드. 해수는 곤충만이 아닌 유해한 작은 동물까지 포함한다.","note":""},{"ed":"24","en":"Circle of Spores","ko":"포자의 회합","book":"UA26U","desc":"균류와 부패의 순환에서 힘을 얻고 포자의 영역으로 전장을 장악하는 드루이드.","note":""},{"ed":"24","en":"Circle of the Titan","ko":"거신의 회합","book":"UA26V","desc":"자연의 분노를 대변하는 거대한 괴수 형상으로 변신해 전장을 짓밟는 드루이드.","note":"10레벨 이후 거대(Huge) 크기 변신은 실내·던전 환경에서 공간 제약을 받을 수 있습니다."},{"ed":"14","en":"Circle of Dreams","ko":"꿈의 회합","book":"XGE","desc":"요정계와 꿈의 힘으로 회복과 보호, 신비한 이동을 지원한다.","note":""},{"ed":"14","en":"Circle of Wildfire","ko":"들불의 회합","book":"TCE","desc":"파괴와 재생의 불꽃, 불의 정령을 통해 전투와 회복을 지원한다.","note":""},{"ed":"14","en":"Circle of the Hive","ko":"군체의 회합","book":"H1","desc":"곤충·거미 등과 공생하며 군체와 야생 변신을 활용한다.","note":"구판의 군체 변신·소환 기능은 2024 Wild Shape와 빌더 적용 확인"},{"ed":"24","en":"Circle of the Forged","ko":"단조의 회합","book":"EE","desc":"자연과 마법 공예를 결합해 강철과 원소로 야생 변신을 강화한다.","note":""}]},{"id":"fighter","ko":"파이터","en":"Fighter","glyph":"⚔","stat":"근력 또는 민첩 · 건강","role":"무기 전투 · 전열","summary":"연마된 무기술, 전술과 장비를 바탕으로 다양한 전투 스타일을 구사하는 전문 전사.","subs":[{"ed":"24","en":"Arcane Archer","ko":"신비궁수","book":"AU","desc":"화살에 비전 마법을 실어 원거리에서 적을 교란한다.","note":""},{"ed":"24","en":"Banneret","ko":"지휘관","book":"FR","desc":"깃발과 지휘력으로 동료의 용기를 북돋우는 지도자.","note":""},{"ed":"24","en":"Battle Master","ko":"배틀 마스터","book":"PHB","desc":"전술적 기동과 무기 기술을 다채롭게 활용하는 전사.","note":""},{"ed":"24","en":"Champion","ko":"챔피언","book":"PHB","desc":"신체 능력과 정교한 무기 공격에 집중하는 단순명쾌한 전사.","note":""},{"ed":"24","en":"Eldritch Knight","ko":"엘드리치 나이트","book":"PHB","desc":"무기술과 비전 주문을 결합해 전투를 풀어간다.","note":""},{"ed":"24","en":"Psi Warrior","ko":"사이오닉 전사","book":"PHB","desc":"정신력으로 힘의 장을 만들고 움직임과 공격을 지원한다.","note":""},{"ed":"24","en":"Sorrow Knight","ko":"소로우 나이트","book":"DD","desc":"슬픔과 두려움의 기운을 무기술에 담는 어두운 기사.","note":""},{"ed":"24","en":"Cavalier","ko":"기마기사","book":"UA25","desc":"동료와 전선을 지키며 적의 움직임을 억제하는 수호형 전사.","note":""},{"ed":"24","en":"Hell Knight","ko":"헬 나이트","book":"UA26V","desc":"지옥 구층의 전술과 지옥불 무기로 적에게 지옥의 상처를 새기는 계약 전사.","note":"지옥 구층과의 거래 배경 옵션. 파티의 성향 및 계약 동기를 DM과 사전 협의 권장."},{"ed":"14","en":"Rune Knight","ko":"룬 나이트","book":"TCE","desc":"거인의 룬을 새기고 거대한 힘과 마법을 이용하는 전사.","note":""},{"ed":"14","en":"Samurai","ko":"사무라이","book":"XGE","desc":"절제된 투지와 강력한 공격 순간을 활용하는 무예가. 소드 코스트식 기사·검객으로 해석 가능.","note":""}]},{"id":"monk","ko":"몽크","en":"Monk","glyph":"☯","stat":"민첩 · 지혜","role":"기동 · 근접 제어","summary":"몸과 마음의 수련을 통해 빠른 움직임과 정교한 무술로 전장의 흐름을 바꾸는 수행자.","subs":[{"ed":"24","en":"Warrior of Mercy","ko":"자비의 전사","book":"PHB","desc":"치유와 신체의 취약점을 함께 다루는 무술가.","note":""},{"ed":"24","en":"Warrior of Shadow","ko":"암영의 전사","book":"PHB","desc":"어둠과 은신, 순간적인 이동을 활용하는 잠입 전문가.","note":""},{"ed":"24","en":"Warrior of the Elements","ko":"원소의 전사","book":"PHB","desc":"원소의 힘을 무술에 결합해 원거리와 근거리에서 싸운다.","note":""},{"ed":"24","en":"Warrior of the Mystic Arts","ko":"비술의 전사","book":"AU","desc":"비전 주문과 연속 타격을 결합하는 마법 무술가.","note":""},{"ed":"24","en":"Warrior of the Open Hand","ko":"열린 손의 전사","book":"PHB","desc":"정밀한 맨손 무술로 적의 균형과 움직임을 다룬다.","note":""},{"ed":"24","en":"Warrior of the Living Weapon","ko":"육체 병기의 전사","book":"EE","desc":"자신의 신체를 단련·변형해 무기처럼 사용하는 무술가.","note":""},{"ed":"24","en":"Warrior of Mystic Brews","ko":"취권의 전사","book":"WOW","desc":"취한 듯 비틀거리는 몸놀림으로 적을 속이고 반격하며, 신비한 술을 빚어 회복·방어·공격에 활용하는 무인. 카라투르 출신이나 소드 코스트의 독특한 권법 문파로 설정 가능.","note":""},{"ed":"14","en":"Way of the Ascendant Dragon","ko":"승천룡의 길","book":"FIZ","desc":"용의 숨결과 원소의 기운을 몸으로 구현한다.","note":""},{"ed":"14","en":"Way of the Astral Self","ko":"영체의 길","book":"TCE","desc":"내면의 영적 형상을 현현하여 무술을 강화한다.","note":"2024 붙잡기 판정 등 변경으로 옛 운용 일부는 달라짐"},{"ed":"14","en":"Way of the Kensei","ko":"검성의 길","book":"XGE","desc":"선택한 무기를 자신의 몸처럼 다루는 수련자.","note":""},{"ed":"14","en":"Way of the Long Death","ko":"긴 죽음의 길","book":"SCAG","desc":"죽음에 대한 집착과 명상을 통해 공포와 생존력을 다룬다.","note":""},{"ed":"14","en":"Way of the Sun Soul","ko":"태양 영혼의 길","book":"XGE","desc":"태양처럼 빛나는 기운을 원거리 광휘 공격으로 발산한다.","note":""}]},{"id":"paladin","ko":"팔라딘","en":"Paladin","glyph":"♜","stat":"근력 또는 민첩 · 매력","role":"전열 · 신성 피해 · 보호","summary":"신념과 맹세에서 힘을 이끌어 내며 무기와 신성 마법으로 동료를 이끄는 기사.","subs":[{"ed":"24","en":"Oath of Devotion","ko":"헌신의 맹세","book":"PHB","desc":"정직, 명예와 의무에 헌신하며 정통 성기사의 길을 걷는다.","note":""},{"ed":"24","en":"Oath of Glory","ko":"영광의 맹세","book":"PHB","desc":"위대한 업적과 용기를 추구하며 동료를 고무한다.","note":""},{"ed":"24","en":"Oath of the Ancients","ko":"고대의 맹세","book":"PHB","desc":"생명과 기쁨, 오래된 자연의 빛을 지킨다.","note":""},{"ed":"24","en":"Oath of the Noble Genies","ko":"고귀한 지니의 맹세","book":"FR","desc":"지니와 원소의 권능을 바탕으로 기사도를 실천한다.","note":""},{"ed":"24","en":"Oath of Vengeance","ko":"복수의 맹세","book":"PHB","desc":"막대한 해악을 일으킨 적을 끝까지 추적하고 심판한다.","note":""},{"ed":"24","en":"Oath of the Endling","ko":"계승의 맹세","book":"HB","desc":"사라져 가는 생명과 잊힌 존재의 마지막을 지키겠다고 서약한다.","note":""},{"ed":"24","en":"Oath of the Holy","ko":"성광의 맹세","book":"WOW","desc":"신성한 빛의 권능으로 약자를 보호하고 동료들을 치유하는 기사. 헬라이더, 건틀릿 기사단, 토름이나 라샌더의 성기사와 특히 잘 어울린다.","note":""},{"ed":"24","en":"Oath of the Spellguard","ko":"주문수호의 맹세","book":"UA26M","desc":"악의적인 마법으로부터 동료와 무고한 이들을 수호하는 대마법 호위 기사.","note":""},{"ed":"24","en":"Oathbreaker","ko":"맹세파괴자","book":"UA25","desc":"맹세를 저버리고 어두운 힘을 받아들인 기사. 2024 규칙에 맞춰 아군 마족·언데드만 강화하도록 개편된 UA 버전.","note":"악성·타락 콘셉트 옵션. 파티 협력 방식과 캐릭터 서사를 DM과 사전 협의 권장."},{"ed":"14","en":"Oath of Conquest","ko":"정복의 맹세","book":"XGE","desc":"위엄과 공포로 질서를 세우고 적의 의지를 꺾는 기사.","note":""},{"ed":"14","en":"Oath of Redemption","ko":"구원의 맹세","book":"XGE","desc":"평화와 용서, 가능한 경우 폭력을 피하는 신념을 지닌 기사.","note":""},{"ed":"14","en":"Oath of the Crown","ko":"왕관의 맹세","book":"SCAG","desc":"국가, 문명과 법에 대한 충성을 실천하는 수호자.","note":""},{"ed":"14","en":"Oath of the Watchers","ko":"감시자의 맹세","book":"TCE","desc":"다른 차원에서 찾아오는 위험으로부터 필멸 세계를 수호한다.","note":""},{"ed":"14","en":"Oath of the Harvest","ko":"수확의 맹세","book":"H1","desc":"돌봄과 생명의 풍요를 서약하며 보호와 회복의 축복을 전한다.","note":"파트너 구판 기능은 빌더 적용 확인"}]},{"id":"ranger","ko":"레인저","en":"Ranger","glyph":"➶","stat":"민첩 또는 근력 · 지혜","role":"정찰 · 추적 · 무기 피해","summary":"야생과 변경의 길을 읽고 위협을 추적하며 무기와 자연 마법을 활용하는 전문가.","subs":[{"ed":"24","en":"Beast Master","ko":"야수 조련사","book":"PHB","desc":"야수 동료와 호흡을 맞춰 정찰과 전투에 나선다.","note":""},{"ed":"24","en":"Fey Wanderer","ko":"요정 방랑자","book":"PHB","desc":"요정계의 매혹과 신비를 활용해 사람과 적을 상대한다.","note":""},{"ed":"24","en":"Gloom Stalker","ko":"어둠 추적자","book":"PHB","desc":"어두운 장소에서 빠르게 움직이며 위협을 기습하는 추적자.","note":""},{"ed":"24","en":"Hollow Warden","ko":"공허 감시자","book":"RV","desc":"기이하고 섬뜩한 황야의 기운을 받아 위험한 경계를 지킨다.","note":""},{"ed":"24","en":"Hunter","ko":"사냥꾼","book":"PHB","desc":"사냥감에 따라 공격과 방어 기술을 조절하는 실용적인 전문가.","note":""},{"ed":"24","en":"Winter Walker","ko":"겨울 방랑자","book":"FR","desc":"추위와 겨울의 힘을 이용해 혹독한 환경을 헤쳐나간다.","note":""},{"ed":"24","en":"Bloodhound","ko":"추적자","book":"FOE","desc":"사냥감과 수배자를 끈질기게 추적하는 추적 전문가.","note":""},{"ed":"24","en":"Trapper","ko":"덫 사냥꾼","book":"H2","desc":"함정과 준비된 지형을 활용해 사냥과 전투를 유리하게 이끈다.","note":""},{"ed":"24","en":"Demon Hunter","ko":"마족 사냥꾼","book":"WOW","desc":"마족의 마력과 영혼의 에너지를 이용해 이계 존재에 맞서는 사냥꾼. 마족을 직접 연구하거나 그 위협으로 고통받은 과거를 가질 수 있다.","note":"DM 협의: 마족의 힘을 얻은 사연과 동료와 협력할 이유를 DM과 정하세요. 1·2레벨 변경은 아래 적용 규칙을 따릅니다."},{"ed":"14","en":"Drakewarden","ko":"비룡 감시자","book":"FIZ","desc":"용의 동료와 함께 성장하며 그 힘을 전투에 활용한다.","note":""},{"ed":"14","en":"Horizon Walker","ko":"차원 방랑자","book":"XGE","desc":"차원의 경계와 관문에 대한 감각으로 이계의 이상을 추적한다.","note":""},{"ed":"14","en":"Monster Slayer","ko":"괴물 사냥꾼","book":"XGE","desc":"특정 괴물의 약점과 공격을 분석해 사냥하는 전문가.","note":""},{"ed":"14","en":"Swarmkeeper","ko":"군체 수호자","book":"TCE","desc":"작은 생명과 정령의 무리를 거느려 적을 밀어내고 자신을 이동시킨다.","note":""}]},{"id":"rogue","ko":"로그","en":"Rogue","glyph":"✧","stat":"민첩","role":"기술 · 은신 · 집중 피해","summary":"정교한 기술과 민첩한 행동, 약점을 노리는 공격으로 문제를 해결하는 전문가.","subs":[{"ed":"24","en":"Arcane Trickster","ko":"비전 사기꾼","book":"PHB","desc":"교묘한 마법과 손재주로 위험을 피하고 적을 속인다.","note":""},{"ed":"24","en":"Assassin","ko":"암살자","book":"PHB","desc":"예리한 기습과 변장으로 목표를 추적하는 전문가.","note":""},{"ed":"24","en":"Phantom","ko":"악령","book":"RV","desc":"죽음과 유령의 기운을 이용해 기술과 공격을 강화한다.","note":""},{"ed":"24","en":"Scion of the Three","ko":"삼악신의 후예","book":"FR","desc":"삼악신 베인·바알·머쿨과 얽힌 어두운 권능을 활용한다.","note":"어두운 신앙·권능의 출처는 DM 협의"},{"ed":"24","en":"Soulknife","ko":"소울나이프","book":"PHB","desc":"사이오닉 힘으로 무기와 정신적 기술을 만들어 낸다.","note":""},{"ed":"24","en":"Thief","ko":"도둑","book":"PHB","desc":"높은 기동성, 도구와 재빠른 손놀림으로 현장을 해결한다.","note":""},{"ed":"24","en":"Poisoner","ko":"독술사","book":"HB","desc":"독의 제조와 활용에 특화되어 약점과 자원을 전략적으로 이용한다.","note":""},{"ed":"24","en":"Magic Stealer","ko":"매직스틸러","book":"UA26M","desc":"적의 마력을 흡수해 암습을 강화하고 저항과 주문을 교란하는 마법 약탈자.","note":""},{"ed":"14","en":"Inquisitive","ko":"심문관","book":"XGE","desc":"관찰과 통찰로 거짓말과 숨은 단서를 찾아내는 조사자. 종교적 이단심문관에 한정되지 않는다.","note":""},{"ed":"14","en":"Mastermind","ko":"책략가","book":"XGE","desc":"정보와 위장, 전술적 조언으로 파티에 기여하는 전략가.","note":""},{"ed":"14","en":"Scout","ko":"정찰꾼","book":"XGE","desc":"자연 속에서도 빠르고 조용하게 움직이며 위험을 피한다.","note":""},{"ed":"24","en":"Swashbuckler","ko":"스워시버클러","book":"WOW","desc":"결투, 기동성과 대담한 화술을 겸비한 모험가. 발더스 게이트의 검객·항구의 결투가 등으로 자연스럽게 설정할 수 있다.","note":""}]},{"id":"sorcerer","ko":"소서러","en":"Sorcerer","glyph":"✴","stat":"매력","role":"마법 피해 · 제어","summary":"타고난 혈통이나 초자연적인 사건으로 얻은 마력을 직접 변형하여 발휘하는 주문 시전자.","subs":[{"ed":"24","en":"Aberrant Sorcery","ko":"이계술사","book":"PHB","desc":"이계의 기운과 정신적 마력으로 기묘한 주문을 활용한다.","note":""},{"ed":"24","en":"Clockwork Sorcery","ko":"태엽술사","book":"PHB","desc":"우주의 질서와 균형의 원리를 마법으로 표현한다.","note":""},{"ed":"24","en":"Draconic Sorcery","ko":"용술사","book":"PHB","desc":"용의 혈통이나 축복을 통해 원소와 강인함의 힘을 얻는다.","note":""},{"ed":"24","en":"Shadow Sorcery","ko":"그림자술사","book":"RV","desc":"그림자계와 어둠의 힘으로 죽음의 경계와 공포를 다룬다.","note":""},{"ed":"24","en":"Spellfire Sorcery","ko":"주문불꽃술사","book":"FR","desc":"순수한 마법 에너지를 불꽃처럼 받아들이고 방출한다.","note":""},{"ed":"24","en":"Wild Magic Sorcery","ko":"야생마법술사","book":"PHB","desc":"예측할 수 없는 마력의 격류로 주문 효과를 바꾼다.","note":""},{"ed":"24","en":"Deep Roots","ko":"대지술사","book":"HB","desc":"대지와 식물, 자연에 깃든 원초적인 마력을 발현한다.","note":""},{"ed":"24","en":"Skinshifter","ko":"변신술사","book":"H2","desc":"신체를 변형하고 몬스터 같은 특징을 발현하는 타고난 마법사.","note":""},{"ed":"14","en":"Divine Soul","ko":"신성술사","book":"XGE","desc":"신성한 혈통이나 축복을 통해 비전과 신성 주문을 함께 활용한다.","note":""},{"ed":"14","en":"Lunar Sorcery","ko":"월술사","book":"DL","desc":"달의 위상과 마력에 공명한다. 포가튼 렐름에서는 셀루네 등과 연관 지을 수 있다.","note":""},{"ed":"14","en":"Storm Sorcery","ko":"폭풍술사","book":"XGE","desc":"바람과 번개, 천둥의 혈통으로 움직임과 공격을 강화한다.","note":""},{"ed":"24","en":"Nemesis Sorcery","ko":"결투술사","book":"FOE","desc":"주문을 준비하고 적의 마법에 대응하는 비전 결투 전문가.","note":""}]},{"id":"warlock","ko":"워락","en":"Warlock","glyph":"☾","stat":"매력","role":"주문 피해 · 제어 · 특수능력","summary":"초월적 존재와 맺은 관계에서 마법과 비밀을 얻고 자신만의 방식으로 힘을 사용하는 계약자.","subs":[{"ed":"24","en":"Archfey Patron","ko":"대요정 후원자","book":"PHB","desc":"변덕스러운 강력한 요정과의 관계에서 매혹과 이동의 힘을 얻는다.","note":""},{"ed":"24","en":"Celestial Patron","ko":"천상 후원자","book":"PHB","desc":"천상 존재의 빛과 보호를 받아 회복과 신성한 마법을 활용한다.","note":""},{"ed":"24","en":"Fiend Patron","ko":"마족 후원자","book":"PHB","desc":"지옥이나 심연의 강력한 존재에서 위험한 힘을 얻는다. 계약의 성격은 DM과 정한다.","note":""},{"ed":"24","en":"Great Old One Patron","ko":"위대한 옛 존재 후원자","book":"PHB","desc":"필멸자의 이해를 뛰어넘는 존재와 정신적 접촉으로 힘을 얻는다.","note":""},{"ed":"24","en":"Undead Patron","ko":"언데드 후원자","book":"RV","desc":"불멸의 망자와의 관계로 공포와 죽음의 힘을 얻는다.","note":""},{"ed":"24","en":"Vestige Patron","ko":"몰락자 후원자","book":"AU","desc":"잊혀 가는 신성의 남은 권능과 그 현현을 동료로 삼는다.","note":""},{"ed":"24","en":"The Crone","ko":"노파 후원자","book":"HB","desc":"겨울과 생사의 경계에 서 있는 민담 속 존재의 권능을 받는다.","note":""},{"ed":"24","en":"The Flower Bride","ko":"꽃의 신부 후원자","book":"HB","desc":"봄과 생명, 식물과 연결된 존재의 축복으로 회복과 자연 마법을 활용한다.","note":""},{"ed":"24","en":"The Parasite","ko":"기생체 후원자","book":"H2","desc":"기생하는 존재와의 기이한 공생 관계에서 힘을 얻는다.","note":""},{"ed":"14","en":"The Fathomless","ko":"심해 후원자","book":"TCE","desc":"심연의 바다에서 온 거대한 존재와 계약해 촉수와 물의 힘을 다룬다.","note":""},{"ed":"14","en":"The Genie","ko":"지니 후원자","book":"TCE","desc":"정령계의 지니에게 힘을 얻고 마법의 그릇과 원소의 힘을 활용한다.","note":""},{"ed":"14","en":"The Hexblade","ko":"저주검 후원자","book":"XGE","desc":"저주와 신비로운 무기, 그림자의 힘을 결합하는 마법 전사.","note":"계약검의 매력 기반 공격과 Hex Warrior 일부가 중복되지만 저주·방어 기능은 별개. 2024 규칙으로 DM 확인 후 운용."},{"ed":"24","en":"Stone Sovereign Patron","ko":"암석군주 후원자","book":"FOE","desc":"대지와 돌에 깃든 권능으로 소통하고 자신과 동료를 보호한다.","note":""}]},{"id":"wizard","ko":"위저드","en":"Wizard","glyph":"✶","stat":"지능","role":"마법 피해 · 제어 · 유틸리티","summary":"학습과 연구를 통해 주문책에 마법을 기록하고 다양한 상황에 적합한 주문을 준비하는 학자.","subs":[{"ed":"24","en":"Abjurer","ko":"방호 마법사","book":"PHB","desc":"보호와 방벽, 마법적 위협에 대항하는 주문에 집중한다.","note":""},{"ed":"24","en":"Bladesinger","ko":"블레이드싱어","book":"FR","desc":"검술과 마법이 조화를 이루는 우아한 근접 주문 시전자.","note":""},{"ed":"24","en":"Conjurer","ko":"소환 마법사","book":"AU","desc":"차원을 넘는 이동과 소환 주문의 힘을 탐구한다.","note":""},{"ed":"24","en":"Diviner","ko":"예지 마법사","book":"PHB","desc":"미래의 가능성과 숨은 지식을 엿보며 운명의 흐름을 읽는다.","note":""},{"ed":"24","en":"Enchanter","ko":"환혹 마법사","book":"AU","desc":"마음을 움직이고 정신적 제어와 매혹에 특화된다.","note":""},{"ed":"24","en":"Evoker","ko":"방출 마법사","book":"PHB","desc":"강력한 원소와 에너지 주문을 안전하고 효과적으로 사용한다.","note":""},{"ed":"24","en":"Illusionist","ko":"환영 마법사","book":"PHB","desc":"현실과 감각을 속이는 환영으로 전투와 조사 상황을 해결한다.","note":""},{"ed":"24","en":"Necromancer","ko":"강령 마법사","book":"AU","desc":"생명과 죽음, 죽음 너머의 힘을 연구한다.","note":""},{"ed":"24","en":"Transmuter","ko":"변환 마법사","book":"AU","desc":"물질과 신체의 성질을 변화시키는 마법에 집중한다.","note":""},{"ed":"14","en":"Order of Scribes","ko":"서기관 마법사","book":"TCE","desc":"살아 있는 주문책과 기록의 마법을 통해 주문을 재구성한다.","note":""},{"ed":"14","en":"War Magic","ko":"전쟁 마법사","book":"XGE","desc":"전투에서 빠른 대응과 마법적 방어를 결합하는 전투 마법사.","note":""},{"ed":"14","en":"School of Biomancy","ko":"생체 마법사","book":"H1","desc":"신체의 특성과 생명 조직을 마법으로 변형하는 연구자.","note":"파트너 구판 기능은 2024 탈진·주문 규칙에 따라 빌더 적용 확인"}]},{"id":"artificer","ko":"아티피서","en":"Artificer","glyph":"⚙","stat":"지능","role":"마법 장비 · 지원 · 전투","summary":"공학적 사고와 마법을 결합하여 장비, 약품, 마법 장치와 발명품을 만드는 전문 장인.","subs":[{"ed":"24","en":"Alchemist","ko":"연금술사","book":"FA","desc":"연금술과 물약을 통해 회복과 다양한 마법 효과를 제공한다.","note":""},{"ed":"24","en":"Armorer","ko":"갑옷 제작자","book":"FA","desc":"마법 갑옷을 직접 개량하여 방어와 전투를 강화한다.","note":""},{"ed":"24","en":"Artillerist","ko":"포격장인","book":"FA","desc":"마법의 원거리 공격 장치와 보호용 장치를 운용한다.","note":""},{"ed":"24","en":"Battle Smith","ko":"전투 대장장이","book":"FA","desc":"무기 마법과 제작 기술, 인공 동료를 결합하여 싸운다.","note":""},{"ed":"24","en":"Cartographer","ko":"지도 제작자","book":"FA","desc":"지도와 마법적 위치 정보를 이용해 이동과 탐험을 지원한다.","note":""},{"ed":"24","en":"Reanimator","ko":"소생장인","book":"RV","desc":"시체와 전기를 이용해 인공적으로 생명을 되살리는 기이한 장인. 일반적인 치유 전문가가 아닌 되살린 동료와 싸우는 발명가.","note":""},{"ed":"24","en":"Maverick","ko":"발명가","book":"EE","desc":"다른 마법 전통의 아이디어까지 실험하는 다재다능한 발명가.","note":""},{"ed":"24","en":"Forge Adept","ko":"무기주조사","book":"EE","desc":"영혼의 힘을 무기에 새겨 전투와 동료 지원에 특화된 장인.","note":""}]}];
+  const UA_BOOKS = new Set(['UA25','UA26M','UA26U','UA26V']);
+  const PARTNER_BOOKS = new Set(['FOE','EE','H1','H2','HB']);
+
+  /* ---- 5. 9개 팩션 (guide.html 기반, 쉬운 요약 포함) ---- */
+  const FACTIONS = [
+    {id:'hellriders', ko:'헬라이더', en:'The Hellriders', desc:'엘투렐과 엘투르가드를 지키는 유서 깊은 기마 기사단. 질서와 의무, 공동체 수호를 자랑스럽게 여깁니다.', tags:['justice','martial','faith'], cls:['paladin','fighter','cleric','ranger','bard'], camp:{avernus:4, dragonheist:0.2, strahd:0.2, none:1}},
+    {id:'flaming-fist', ko:'불주먹 용병단', en:'The Flaming Fist', desc:'발더스 게이트의 치안과 방위를 맡는 대규모 용병단. 얼더 레이븐가드 대공이 이끌며 규율이 엄격합니다.', tags:['martial','street','trade'], cls:['fighter','barbarian','rogue','ranger','cleric','artificer'], camp:{avernus:3.8, dragonheist:0.3, strahd:0.2, none:1}},
+    {id:'gauntlet', ko:'건틀릿 기사단', en:'Order of the Gauntlet', desc:'정의와 의무의 신을 믿으며 악에 맞서 약자를 지키려는 신앙인과 전사들의 연합.', tags:['faith','justice','martial'], cls:['paladin','cleric','fighter','monk','ranger'], camp:{avernus:3.2, dragonheist:1.8, strahd:1.0, none:1}},
+    {id:'harpers', ko:'하퍼', en:'Harpers', desc:'독재와 부당한 권력을 견제하고 평범한 사람을 돕는 비밀 정보망(음유시인·첩보원·학자 등).', tags:['art','shadow','scholar'], cls:['bard','rogue','wizard','sorcerer','ranger','druid'], camp:{avernus:1.4, dragonheist:3.0, strahd:0.8, none:1}},
+    {id:'lords-alliance', ko:'군주동맹', en:"Lords' Alliance", desc:'워터딥, 발더스 게이트 등 주요 도시와 영주들이 교역과 공동 방위를 위해 맺은 정치 연합.', tags:['noble','justice','trade'], cls:['fighter','paladin','bard','rogue','wizard'], camp:{avernus:1.3, dragonheist:3.0, strahd:0.5, none:1}},
+    {id:'emerald-enclave', ko:'에메랄드 엔클레이브', en:'Emerald Enclave', desc:'자연의 질서와 정착민의 삶을 함께 지키려는 드루이드·레인저·야생 수호자들의 연대.', tags:['wild','hermit'], cls:['druid','ranger','barbarian','cleric'], camp:{avernus:1.2, dragonheist:2.0, strahd:1.0, none:1}},
+    {id:'zhentarim', ko:'젠타림', en:'Zhentarim', desc:'용병업·상업·정보·밀수로 힘을 키우는 ‘검은 네트워크’. 계약과 이익을 중시하는 인물들이 모입니다.', tags:['street','shadow','trade'], cls:['rogue','fighter','warlock','sorcerer','bard'], camp:{avernus:1.3, dragonheist:3.2, strahd:0.4, none:1}},
+    {id:'candlekeep', ko:'캔들킵의 서원자', en:'Avowed of Candlekeep', desc:'대도서관 요새 캔들킵의 문헌을 지키고 세계의 역사·전승·마법을 연구하는 학자와 호위들.', tags:['scholar','magic','faith'], cls:['wizard','cleric','artificer','bard','monk'], camp:{avernus:1.6, dragonheist:0.8, strahd:0.8, none:1}},
+    {id:'purple-dragons', ko:'퍼플 드래곤 기사단', en:'Purple Dragons of Cormyr', desc:'동부 독립 왕국 코미어를 지키는 왕립 상비군이자 규율·명예·전우애를 중시하는 정예 기사단.', tags:['noble','martial','justice'], cls:['fighter','paladin','ranger','cleric'], camp:{avernus:0.9, dragonheist:0.7, strahd:0.4, none:1}}
+  ];
+
+  const FACTION_RANKS = ['접촉 · 예비 협력자','수습 · 신병','정식 단원','선임 · 간부','비밀 연락원','탈퇴 · 이탈자'];
+
+  /* ---- 6. 트레블러식 경력 턴 사건 씨앗 (15종 — 예시 2개 + 여백 질문) ---- */
+  const TERM_EVENTS = [
+    {ko:'소중한 이의 갑작스러운 실종', desc:'가까운 사람(스승·동료·가족 중 하나)이 작은 흔적만 남기고 사라졌다.',
+      examples:['마지막으로 보낸 짧은 편지 한 통만 남았다','특정 문양이나 약속 장소가 적힌 메모를 발견했다'],
+      prompt:'단순한 사고일까요, 아니면 누군가 의도적으로 개입했을까요?',
+      tags:['tragic','scholar'], bond:['실종된 은인/지인','작은 흔적만 남기고 자취를 감춤'], loot:'봉인 인장이 찍힌 미완성 편지'},
+    {ko:'억울한 누명 혹은 오해', desc:'저지르지 않은 일로 의심을 받아 한동안 거처를 옮기거나 숨어야 했다.',
+      examples:['상관이나 귀족의 실수를 대신 떠안았다','사건 현장에 우연히 있었다는 이유만으로 쫓겼다'],
+      prompt:'당신을 누명에서 구해 준 사람은 누구이며, 아직 당신을 의심하는 쪽은?',
+      tags:['street','tragic','shadow'], bond:['옛 상관/추적자','진실을 모르거나 당신을 오해 중인 인물'], loot:'반쯤 찢어진 통행 허가증'},
+    {ko:'기이한 물건·유물과의 조우', desc:'설명하기 힘든 고대의 조각이나 마법적 흔적과 우연히 엮였다.',
+      examples:['오래된 폐허에서 만진 금속 파편이 미지근한 열기를 품었다','잠들 때마다 낯선 풍경이나 희미한 목소리가 스친다'],
+      prompt:'이 힘이나 흔적은 축복처럼 느껴지나요, 아니면 불안한 경고처럼 느껴지나요?',
+      tags:['occult','magic'], bond:['호기심 많은 학자/감정가','유물의 정체를 함께 궁금해하던 지인'], loot:'정체불명의 각인이 새겨진 작은 파편'},
+    {ko:'우연한 영웅담', desc:'휘말린 위기에서 뜻밖에 큰 역할을 해내어 잠시나마 영웅으로 불렸다.',
+      examples:['실제로는 겁이 났지만 운 좋게 괴물/도적을 막아냈다','다른 동료의 공로까지 함께 덮어써 과한 기대를 얻었다'],
+      prompt:'사람들의 칭찬이 뿌듯했나요, 아니면 들킬까 봐 조마조마했나요?',
+      tags:['martial','art','justice'], bond:['그날 구해 준 주민','아직도 당신을 믿고 안부를 전하는 사람'], loot:'감사의 뜻으로 받은 낡은 휘장/부적'},
+    {ko:'믿었던 이의 배신', desc:'신뢰하던 동료·친구·거래처에게 중요한 것을 잃으며 냉혹한 교훈을 얻었다.',
+      examples:['보수를 들고 야반도주한 옛 파티원','당신의 비밀을 경쟁 세력에 팔아넘긴 지인'],
+      prompt:'다시 마주친다면 복수를 택할까요, 아니면 이유를 먼저 물을까요?',
+      tags:['tragic','street','shadow'], bond:['옛 동료(악우/배신자)','다시 만나면 껄끄러울 수밖에 없는 관계'], loot:'부서진 반지 또는 갈라진 약속의 증표'},
+    {ko:'거절할 수 없는 거래 · 빚', desc:'생존이나 소중한 이를 위해 위험한 상대에게 큰 빚이나 약속을 졌다.',
+      examples:['뒷골목 정보 브로커에게 급한 돈을 빌렸다','위기의 순간 정체를 알 수 없는 존재의 도움을 받아들였다'],
+      prompt:'그 거래의 대가는 이미 치르고 있나요, 아니면 아직 청구서가 오기 전인가요?',
+      tags:['occult','trade','street'], bond:['채권자/중개인','언젠가 부탁 하나를 요구할 수 있는 인물'], loot:'기이한 무늬의 검은 동전'},
+    {ko:'습격 · 재난의 생존자', desc:'상단·마을·수비대가 무너지는 혼란 속에서 겨우 목숨을 건졌다.',
+      examples:['불타는 야영지에서 누군가 당신을 밀어내어 탈출시켰다','무너진 다리 아래에서 혼자만 강을 건너 살아남았다'],
+      prompt:'그날 잃은 것 중 아직도 놓지 못한 기억이나 물건은?',
+      tags:['tragic','martial'], bond:['생존을 공유한 동료','그날을 기억하는 또 다른 생존자'], loot:'그을린 망토 핀 또는 깨진 무기/방패 조각'},
+    {ko:'감당하기 벅찬 채무', desc:'가족이나 조직, 혹은 자신의 실수로 큰 빚을 떠안고 모험에 나섰다.',
+      examples:['가문의 가게가 사기에 걸려 빚만 남았다','망가뜨린 귀중품이나 장비 값을 갚기 위해 용병일을 시작했다'],
+      prompt:'빚을 다 갚고 나면 가장 먼저 하고 싶은 일은 무엇인가요?',
+      tags:['trade','street'], bond:['보증인/빚 관리인','주기적으로 정산을 확인하는 까다로운 상대'], loot:'지워진 이름과 액수가 적힌 차용증'},
+    {ko:'보아선 안 될 비밀의 목격', desc:'권력자나 비밀 조직이 감추려던 장면·문서를 우연히 보게 되었다.',
+      examples:['수상한 거래가 오가는 뒷방 대화를 문틈으로 들었다','봉인된 수송 마차 안에 담긴 낯선 짐을 보았다'],
+      prompt:'그 비밀을 누구에게도 말하지 않은 이유는 두려움인가요, 신중함인가요?',
+      tags:['shadow','scholar','occult'], bond:['현장의 다른 목격자','각자 입을 다문 채 흩어진 증인'], loot:'타다 만 암호 수첩/쪽지'},
+    {ko:'실수와 속죄의 다짐', desc:'자신의 방심이나 선택 때문에 무고한 이에게 상처를 입히고 말았다.',
+      examples:['지키기로 했던 호위 대상을 놓쳤다','잘못된 판단으로 동료가 큰 부상을 입었다'],
+      prompt:'당신이 지금 선행을 하거나 위험을 감수하는 건 정말 속죄 때문인가요?',
+      tags:['tragic','faith'], bond:['사과해야 할 사람','여전히 거리감이 남은 과거의 피해자'], loot:'부치지 못한 짧은 사과 편지 초안'},
+    {ko:'전직 · 이중 수련 (선택형)', desc:'생존이나 깨달음을 계기로 본래 길 외의 재능을 접하게 되었다.',
+      examples:['부상 치료를 돕던 사제에게 기초 수련을 받았다','어느 날 밤 우연히 다른 직업의 스승/책과 인연이 닿았다'],
+      prompt:'(원치 않으면 무시 가능!) 이 새로운 길은 잠시 들른 경험인가요, 앞으로의 목표인가요?',
+      tags:['scholar','martial','magic'], multiclass:true, bond:['새 길의 안내자','당신의 뜻밖의 재능을 알아봐 준 멘토'], loot:'새 직능의 낡은 입문서/징표'},
+    {ko:'조용한 성공과 든든한 평판', desc:'큰 비극 없이 성실하게 일하며 신뢰할 만한 인맥과 작은 여유를 쌓았다.',
+      examples:['상단 주인들에게 믿을 수 있는 호위로 이름을 알렸다','동네 사람들이 곤란할 때 먼저 찾는 해결사가 되었다'],
+      prompt:'당신이 떠나온 뒤에도 편하게 돌아갈 수 있는 아지트나 단골 가게는?',
+      tags:['trade','craft','noble'], bond:['신뢰하는 후원자','당신의 실력을 높게 평가하는 상인·귀족'], loot:'질 좋은 장인제 여행용 나침반'},
+    {ko:'이국 문물 · 전승과의 만남', desc:'먼 곳에서 온 여행자나 오래된 노래를 접하며 시야가 확 넓어졌다.',
+      examples:['항구 주점에서 들은 신대륙 항해담에 마음을 빼앗겼다','낯선 장인에게서 신기한 도구 사용법을 배웠다'],
+      prompt:'이 모험을 마친 뒤 직접 가 보고 싶은 먼 나라/장소는?',
+      tags:['art','scholar','sea'], bond:['먼 길을 도는 여행자 친구','이따금 엽서나 선물을 주고받는 벗'], loot:'이국 문양의 작은 유리/옥 장식'},
+    {ko:'꺼림칙한 밤길 의뢰', desc:'내용을 묻지 않는 조건으로 큰돈이 걸린 호위·운반 일을 맡아 처리했다.',
+      examples:['밤중에 안개 낀 강을 건너 정체 모를 나무 상자를 넘겼다','도시 밖 외딴 집에 편지를 전달하고 뒤도 안 돌아보고 떠났다'],
+      prompt:'만약 그 일이 지금의 사건과 조금이라도 이어져 있다면 어떨까요?',
+      tags:['street','trade','shadow'], bond:['수상했던 의뢰인','다시 일감을 줄지도 모를 모호한 지인'], loot:'어디에 맞는지 모르는 낡은 열쇠'},
+    {ko:'자연의 이변 · 기묘한 징조', desc:'숲·강·바다에서 평소와 다른 계절 이변이나 짐승의 이상 행동을 목격했다.',
+      examples:['한여름에 차가운 안개가 몰려와 길을 잃었다','갑자기 까마귀 떼나 들짐승들이 한 방향으로 달아났다'],
+      prompt:'그 징조를 그냥 우연이라 여기나요, 아니면 불길한 예고라 믿나요?',
+      tags:['wild','hermit','faith'], bond:['현지를 잘 아는 길잡이','그날의 이변을 함께 지켜본 지인'], loot:'색이 바랜 깃털 또는 특이한 조약돌 부적'}
+  ];
+
+  const EXTRA_LOOTS = [
+    '이 빠진 낡은 단검(자루에 모르는 이니셜)',
+    '열리지 않는 손바닥만 한 황동 상자',
+    '붉은 표시 하나만 찍힌 찢어진 지도 조각',
+    '던질 때마다 자꾸 같은 면이 나오는 낡은 주화',
+    '고향 흙이나 말린 꽃이 담긴 작은 유리병',
+    '문양이 닳아 지워진 오래된 방패/휘장 조각',
+    '항상 미지근한 온기를 품은 잿빛 돌멩이',
+    '비에 번진 짧은 가족/친구 스케치',
+    '이국 향신료 향이 배어 있는 천 조각',
+    '숫자와 날짜만 적힌 낡은 가죽 수첩'
+  ];
+
+  /* ---- 7. PHB 2024 배경 (16종) ---- */
+  const BACKGROUNDS = [
+    {id:'acolyte', ko:'복사 (Acolyte)', feat:'마법 입문자: 클레릭', asi:'지능 · 지혜 · 매력', tags:['faith','scholar','justice']},
+    {id:'artisan', ko:'장인 (Artisan)', feat:'제작자 (Crafter)', asi:'근력 · 민첩 · 지능', tags:['craft','trade']},
+    {id:'charlatan', ko:'사기꾼 (Charlatan)', feat:'숙련자 (Skilled)', asi:'민첩 · 건강 · 매력', tags:['street','shadow','art']},
+    {id:'criminal', ko:'범죄자 (Criminal)', feat:'경계 (Alert)', asi:'민첩 · 건강 · 지능', tags:['street','shadow']},
+    {id:'entertainer', ko:'예능인 (Entertainer)', feat:'음악가 (Musician)', asi:'근력 · 민첩 · 매력', tags:['art','street']},
+    {id:'farmer', ko:'농부 (Farmer)', feat:'강인함 (Tough)', asi:'근력 · 건강 · 지혜', tags:['wild','craft']},
+    {id:'guard', ko:'경비병 (Guard)', feat:'경계 (Alert)', asi:'근력 · 지능 · 지혜', tags:['martial','justice','street']},
+    {id:'guide', ko:'길잡이 (Guide)', feat:'마법 입문자: 드루이드', asi:'민첩 · 건강 · 지혜', tags:['wild','hermit']},
+    {id:'hermit', ko:'은둔자 (Hermit)', feat:'치유사 (Healer)', asi:'건강 · 지혜 · 매력', tags:['hermit','faith','wild']},
+    {id:'merchant', ko:'상인 (Merchant)', feat:'행운아 (Lucky)', asi:'건강 · 지능 · 매력', tags:['trade','sea','noble']},
+    {id:'noble', ko:'귀족 (Noble)', feat:'숙련자 (Skilled)', asi:'근력 · 지능 · 매력', tags:['noble','justice','art']},
+    {id:'sage', ko:'현자 (Sage)', feat:'마법 입문자: 위저드', asi:'건강 · 지능 · 지혜', tags:['scholar','magic','occult']},
+    {id:'sailor', ko:'선원 (Sailor)', feat:'주점 싸움꾼 (Tavern Brawler)', asi:'근력 · 민첩 · 지혜', tags:['sea','trade','street']},
+    {id:'scribe', ko:'서기 (Scribe)', feat:'숙련자 (Skilled)', asi:'민첩 · 지능 · 지혜', tags:['scholar','trade','noble']},
+    {id:'soldier', ko:'병사 (Soldier)', feat:'야만적 공격자 (Savage Attacker)', asi:'근력 · 민첩 · 건강', tags:['martial','justice','tragic']},
+    {id:'wayfarer', ko:'방랑자 (Wayfarer)', feat:'행운아 (Lucky)', asi:'민첩 · 지혜 · 매력', tags:['street','tragic','wild','art']}
+  ];
+
+  /* ---- 8. 4종 캠페인 훅 (스포일러 제로) ---- */
+  const CAMPAIGNS = {
+    avernus: {
+      name:'아베르누스로의 하강 (1494 DR · 엘투렐)',
+      intro:'최근 엘투렐과 발더스 게이트 사이에서 정체불명의 납치·살인·의식 사건이 잇따르며 두 도시의 불신이 깊어졌습니다. 발더스 게이트의 얼더 레이븐가드 대공과 엘투렐 지도자 타비우스 크리그의 외교회담이 열리게 되자, 헬라이더·불주먹 용병단·건틀릿 기사단은 성벽 밖 ‘아기사슴 이야기 여관’에서 사전 조사에 나설 모험가들을 모으고 있습니다.',
+      hooks: [
+        {factionMatch:['hellriders'], text:'헬라이더 측과 협력하여 고향 인근 교역로를 지키고, 아기사슴 이야기 여관의 사전 조사대에 합류했다.', prompt:'기사단 명령 때문에 왔나요, 아니면 주민을 걱정하는 개인적인 마음인가요?'},
+        {factionMatch:['flaming-fist'], text:'발더스 게이트의 얼더 레이븐가드 사절단을 호위하거나 범죄 조사·연락 임무를 맡아 엘투렐에 파견되었다.', prompt:'엘투렐의 깐깐한 분위기를 어떻게 받아들이고 있나요?'},
+        {factionMatch:['gauntlet'], text:'건틀릿 기사단의 온타르 프룸 쪽 요청을 받고, 무고한 실종자·피해자를 돕기 위해 공동 회동에 참여했다.', prompt:'정의를 행동으로 보여야 할 순간이라고 느끼는 이유가 있나요?'},
+        {factionMatch:['harpers','lords-alliance','zhentarim'], text:'잇따른 습격으로 조직의 연락책·물자가 피해를 입어, 회담 분위기를 살피며 진상을 캐러 엘투렐에 들렀다.', prompt:'겉으로는 다른 직업을 내세우고 있나요, 아니면 정체를 솔직히 밝히나요?'},
+        {factionMatch:['candlekeep'], text:'엘투렐의 역사와 수호태양, 그리고 최근 사건에 관한 기록과 증언을 확인하러 방문했다.', prompt:'가장 먼저 확인하고 싶은 기록이나 소문은 무엇인가요?'},
+        {factionMatch:['none'], text:'실종된 지인·거래처를 찾거나 직접 겪은 습격을 증언하러, 세 단체가 모인 아기사슴 이야기 여관으로 향했다.', prompt:'그 사건에서 당신이 유일하게 기억하는 단서 하나는?'},
+        {factionMatch:['none'], text:'외교회담 덕분에 일감이 늘었다는 소문을 듣고, 보수나 새 기회를 노리며 사전 조사대 모집에 지원했다.', prompt:'돈과 명예 말고도 당신을 이곳에 붙잡는 사소한 이유가 있나요?'},
+        {factionMatch:['none'], text:'엘투렐에 머무는 지인·약속 상대를 찾아온 날, 뒤숭숭한 도시의 소문과 조사대 모집에 얽히게 되었다.', prompt:'만나려던 사람은 지금 안전한가요? 연락이 닿았나요?'}
+      ]
+    },
+    dragonheist: {
+      name:'워터딥: 드래곤 하이스트',
+      intro:'화려함의 도시 워터딥은 겉으론 번영하지만, 뒷골목에선 수상한 세력 분쟁과 실종 사건이 조용히 번지고 있습니다. 모험가들은 전설적인 여관 ‘야우닝 포털’을 중심으로 모입니다.',
+      hooks: [
+        {factionMatch:['harpers','lords-alliance','gauntlet'], text:'워터딥 내 거리 분쟁의 실마리를 살펴 달라는 연락을 받고 야우닝 포털 여관으로 향했다.', prompt:'도시의 법과 질서를 믿나요, 아니면 직접 해결해야 한다고 생각하나요?'},
+        {factionMatch:['zhentarim'], text:'최근 도시 안에서 일어난 조직 간 마찰을 확인하고 거래처를 지키기 위해 여관에 모습을 드러냈다.', prompt:'이익과 동료애 중 어느 쪽에 더 무게를 두나요?'},
+        {factionMatch:['emerald-enclave'], text:'도시 외곽과 지하에서 번지는 불길한 기운을 감지하고 단서를 찾기 위해 머물고 있다.', prompt:'자연의 눈으로 본 워터딥은 어떤 모습인가요?'},
+        {factionMatch:['none'], text:'소문난 작가·탐험가 볼로삼프 게드암이 일거리를 찾는 모험가에게 사례를 후하게 친다는 말을 듣고 여관 문을 열었다.', prompt:'그 보수를 받으면 가장 먼저 무엇에 쓰고 싶나요?'},
+        {factionMatch:['none'], text:'워터딥에서 새 출발할 자금이나 실종된 지인의 행방을 찾기 위해 남부 구역을 오가고 있다.', prompt:'이 거대한 도시에 정착하고 싶나요, 아니면 한탕 후 떠날 생각인가요?'}
+      ]
+    },
+    strahd: {
+      name:'스트라드의 저주',
+      intro:'변경의 늦가을, 유난히 짙고 차가운 안개가 숲길과 마차를 휘감습니다. 낯선 편지, 사라진 짐마차, 혹은 설명하기 힘든 꿈을 따라 모험가들은 기묘한 안개 속으로 발을 들입니다.',
+      hooks: [
+        {factionMatch:['gauntlet','hellriders','flaming-fist'], text:'변경 숲길에서 실종된 여행객·병사를 추적하다가, 걷히지 않는 낯선 안개와 야영지를 마주했다.', prompt:'가장 먼저 불안감을 느낀 사소한 징조는 무엇이었나요?'},
+        {factionMatch:['none'], text:'정체 모를 붉은 밀랍 인장이 찍힌 구조 요청 편지를 받고, 의심과 의무감 속에 출발 지점으로 향했다.', prompt:'함정일 수도 있는데 편지를 외면하지 못한 이유는?'},
+        {factionMatch:['none'], text:'화려한 색의 유랑 행렬(비스타니)이 들려준 기묘한 부탁에 이끌려 평소와 다른 숲길로 접어들었다.', prompt:'그들의 이야기 중 어떤 대목이 마음에 걸렸나요?'},
+        {factionMatch:['none'], text:'최근 반복되는 안개와 까마귀 꿈(또는 유품의 울림) 때문에 해답을 찾고 싶어 변경으로 내려왔다.', prompt:'꿈에서 보았지만 아직 말로 설명하기 힘든 한 장면은?'}
+      ]
+    },
+    none: {
+      name:'범용 · 캠페인 무관 (포가튼 렐름 자유 모험)',
+      intro:'특정 모듈에 묶이지 않은 자유 모험가 씨앗입니다. 파티 합류 계기와 첫 무대는 마스터와 편하게 정하세요.',
+      hooks: [
+        {factionMatch:['none'], text:'오래된 빚, 약속, 혹은 인연의 실마리를 쫓아 번화한 교역로로 첫 발을 내디뎠다.', prompt:'가장 먼저 찾아가거나 해결하고 싶은 일은?'},
+        {factionMatch:['none'], text:'유품이 가리키는 궁금증과 자신의 한계를 시험하기 위해 동료를 찾고 있다.', prompt:'파티원에게 가장 먼저 기대하거나 경계할 점은?'},
+        {factionMatch:['none'], text:'작은 호위·운반 의뢰를 계기로 첫 여정에 올랐지만, 곧 예상보다 큰 소용돌이를 마주한다.', prompt:'평범했던 일상을 뒤로하고 나설 마음의 준비는 되었나요?'}
+      ]
+    }
+  };
+
+  /* ---- 상태 ---- */
+  const state = {
+    locks: {origin:false, species:false, name:false, childhood:false, cls:false, terms:false, bondsLoot:false, background:false, hook:false},
+    stepIdx: 99,
+    customSpecies: [],
+    data: {
+      origin: null,
+      originMemo: '',
+      species: null,
+      lineage: '',
+      isExoticForOrigin: false,
+      exoticReason: null,
+      exoticMemo: '',
+      name: '',
+      childhood: null,
+      childhoodMemo: '',
+      cls: null,
+      sub: null, // null allowed when undecided at Lv.1
+      subUndecided: false,
+      secondaryCls: null,
+      secondarySub: null,
+      acceptMulti: true,
+      terms: [],
+      faction: null,
+      bonds: [],
+      loots: [],
+      bgId: '',
+      hook: '',
+      hookPrompt: '',
+      hookMemo: '',
+      tags: {}
+    }
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('dnd_chargen_custom_species_v2') || '[]');
+    if (Array.isArray(saved)) state.customSpecies = saved;
+  } catch {}
+  const saveCustom = () => {
+    try { localStorage.setItem('dnd_chargen_custom_species_v2', JSON.stringify(state.customSpecies)); } catch {}
+  };
+
+  const getAllSpecies = () => {
+    const on = {
+      PHB24: document.getElementById('chk-phb24').checked,
+      MPMM: document.getElementById('chk-mpmm').checked,
+      RL: document.getElementById('chk-rl').checked,
+      SJ: document.getElementById('chk-sj').checked,
+      DD: document.getElementById('chk-dd').checked,
+      CUSTOM: document.getElementById('chk-dd').checked
+    };
+    const list = [];
+    for (const s of BASE_SPECIES) if (on[s.src]) list.push(s);
+    if (on.CUSTOM) for (const c of state.customSpecies) list.push(c);
+    return list.length ? list : [BASE_SPECIES[0]];
+  };
+
+  const getFilteredSubs = cls => {
+    const allowLegacy = document.getElementById('chk-sub-legacy').checked;
+    const list = cls.subs.filter(s => allowLegacy ? true : (s.ed === '24' && !UA_BOOKS.has(s.book) && !PARTNER_BOOKS.has(s.book)));
+    return list.length ? list : cls.subs;
+  };
+
+  const toast = msg => {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+
+  /* ---- 굴림 로직 ---- */
+  function rollOrigin() {
+    const mode = document.getElementById('opt-origin-mode').value;
+    const tierWeights = mode === 'realistic'
+      ? [{v:'local',w:76},{v:'faerun',w:16},{v:'continent',w:5.5},{v:'plane',w:2.5}]
+      : mode === 'diverse'
+      ? [{v:'local',w:55},{v:'faerun',w:25},{v:'continent',w:12},{v:'plane',w:8}]
+      : [{v:'local',w:25},{v:'faerun',w:25},{v:'continent',w:25},{v:'plane',w:25}];
+    const tier = wPick(tierWeights);
+    const pool = ORIGINS.filter(o => o.tier === tier);
+    state.data.origin = wPick(pool.map(o => ({v:o, w:o.w})));
+    state.data.originMemo = '';
+  }
+
+  function computeSpeciesWeight(s, origin) {
+    const isExactNative = s.native.includes(origin.id);
+    const isTierNative = s.native.includes(origin.tier);
+    const mode = document.getElementById('opt-origin-mode').value;
+    if (mode === 'free') return 1;
+    const mult = mode === 'diverse' ? 2.4 : 1;
+
+    if (origin.tier === 'local') {
+      if (s.id === 'human') return 68;
+      if (s.rarity === 'common') return isExactNative ? 26 : 18;
+      if (s.rarity === 'uncommon') return isExactNative ? 4.5 : 1.5;
+      if (s.rarity === 'rare') return (isExactNative ? 1.0 : 0.22) * mult;
+      // exotic (incl. Beyond Drops, Spelljammer, Ravenloft) -> 극희박!
+      return (isExactNative ? 0.25 : 0.06) * mult;
+    }
+    if (origin.tier === 'faerun') {
+      if (s.id === 'human') return 50;
+      if (isExactNative) {
+        if (s.rarity === 'common') return 26;
+        if (s.rarity === 'uncommon') return 8;
+        if (s.rarity === 'rare') return 4.5;
+        return 1.6;
+      }
+      if (s.rarity === 'common') return 14;
+      if (s.rarity === 'uncommon') return 2.5;
+      if (s.rarity === 'rare') return 0.55 * mult;
+      return 0.08 * mult;
+    }
+    if (origin.tier === 'continent') {
+      if (isExactNative) return 14;
+      if (s.id === 'human') return 28;
+      if (s.rarity === 'common') return 5;
+      if (s.rarity === 'uncommon') return 2;
+      if (s.rarity === 'rare') return 0.9 * mult;
+      return 0.2 * mult;
+    }
+    // plane
+    if (isExactNative) return 26;
+    if (s.id === 'human') return 7;
+    if (s.rarity === 'exotic') return 2.5;
+    return 1.2;
+  }
+
+  function evaluateExotic(s, origin) {
+    if (origin.tier === 'plane' || origin.tier === 'continent') return true;
+    return (s.rarity === 'exotic') || (s.rarity === 'rare' && !s.native.includes(origin.id));
+  }
+
+  function rollSpecies() {
+    const origin = state.data.origin || ORIGINS[0];
+    const pool = getAllSpecies();
+    const chosen = wPick(pool.map(s => ({v:s, w:computeSpeciesWeight(s, origin)})));
+    state.data.species = chosen;
+    state.data.lineage = chosen.lineages?.length ? pick(chosen.lineages) : '일반';
+    state.data.isExoticForOrigin = evaluateExotic(chosen, origin);
+    state.data.exoticMemo = '';
+    if (state.data.isExoticForOrigin) {
+      const rw = EXOTIC_REASONS.map(r => {
+        let w = r.w;
+        if (chosen.src === 'RL' && r.id === 'awaken') w = 42;
+        if (origin.tier === 'plane' && r.id === 'shipwreck') w = 32;
+        if (origin.tier === 'continent' && r.id === 'voluntary') w = 36;
+        return {v:r, w};
+      });
+      state.data.exoticReason = wPick(rw);
+    } else {
+      state.data.exoticReason = null;
+    }
+  }
+
+  function rollName() {
+    const s = state.data.species || BASE_SPECIES[0];
+    const o = state.data.origin || ORIGINS[0];
+    let poolKey = s.nm || 'human';
+    if (o.id === 'con-orient' && s.id === 'human') poolKey = 'oriental';
+    if (o.id === 'con-zakhara' && s.id === 'human') poolKey = 'desert';
+    const np = NAMES[poolKey] || NAMES.human;
+    const g = document.getElementById('opt-gender').value;
+    const firstPool = g === 'masc' ? np.m : g === 'fem' ? np.f : g === 'neutral' ? np.n : [...np.m, ...np.f, ...np.n];
+    const first = pick(firstPool);
+    const last = pick(np.s);
+    state.data.name = poolKey === 'oriental' ? `${last} ${first}` : `${first} ${last}`;
+  }
+
+  function rollChildhood() {
+    const o = state.data.origin || ORIGINS[0];
+    const scored = CHILDHOOD.map(ch => {
+      const overlap = ch.tags.filter(t => o.tags.includes(t)).length;
+      return {v:ch, w: 1 + overlap * 1.4};
+    });
+    state.data.childhood = wPick(scored);
+    state.data.childhoodMemo = '';
+  }
+
+  function rollClass() {
+    const mode = document.getElementById('opt-class-mode').value;
+    const ch = state.data.childhood;
+    const o = state.data.origin;
+    const items = CLASSES.map(c => {
+      let w = 1;
+      if (mode !== 'even' && ch) {
+        const mult = mode === 'soft' ? 1.8 : 3.5;
+        if (ch.cls.includes(c.id)) w *= mult;
+      }
+      if (mode !== 'even' && o) {
+        if (c.id === 'artificer' && ['loc-scholar','fae-south','fae-north'].includes(o.id)) w *= 1.5;
+        if (c.id === 'paladin' && ['loc-faith','fae-east'].includes(o.id)) w *= 1.5;
+        if (c.id === 'wizard' && ['loc-scholar','fae-south'].includes(o.id)) w *= 1.4;
+        if (c.id === 'druid' && ['loc-wilds','fae-sea','pln-fey'].includes(o.id)) w *= 1.5;
+      }
+      return {v:c, w};
+    });
+    const cls = wPick(items);
+    state.data.cls = cls;
+    state.data.sub = pick(getFilteredSubs(cls));
+    state.data.subUndecided = false;
+  }
+
+  function getTermCount() {
+    const tv = document.getElementById('opt-terms').value;
+    if (tv !== 'auto') return Number(tv);
+    const lv = Number(document.getElementById('opt-level').value);
+    if (lv >= 8) return 4;
+    if (lv >= 5) return 3;
+    if (lv >= 3) return 2;
+    return 1;
+  }
+
+  function rollTerms() {
+    const nTerms = getTermCount();
+    const camp = document.getElementById('opt-campaign').value;
+    const lv = Number(document.getElementById('opt-level').value);
+    const allowMulti = document.getElementById('chk-multi').checked;
+    const cls = state.data.cls || CLASSES[0];
+    const ch = state.data.childhood;
+    const terms = [];
+    let currentFaction = null;
+    let rankIdx = -1;
+    let secCls = null, secSub = null;
+    const usedEv = new Set();
+
+    for (let i = 1; i <= nTerms; i++) {
+      const avail = TERM_EVENTS.filter(e => !usedEv.has(e.ko) && (!e.multiclass || (allowMulti && (i >= 2 || lv >= 2))));
+      const ev = pick(avail.length ? avail : TERM_EVENTS);
+      usedEv.add(ev.ko);
+
+      let mcNote = '';
+      if (ev.multiclass && !secCls) {
+        const others = CLASSES.filter(c => c.id !== cls.id);
+        secCls = pick(others);
+        secSub = pick(getFilteredSubs(secCls));
+        mcNote = `${secCls.ko} (${secSub.ko})`;
+      }
+
+      let facText = '무소속 · 독립 활동';
+      if (!currentFaction) {
+        const baseP = camp === 'avernus' ? 0.34 : camp === 'dragonheist' ? 0.36 : camp === 'strahd' ? 0.18 : 0.25;
+        const p = Math.min(0.68, baseP + (lv >= 5 ? 0.08 : 0) + (i - 1) * 0.06);
+        if (chance(p)) {
+          const fw = FACTIONS.map(f => {
+            let w = f.camp[camp] || 1;
+            if (f.cls.includes(cls.id)) w *= 1.8;
+            if (ch && ch.tags.some(t => f.tags.includes(t))) w *= 1.4;
+            if (state.data.origin?.id === 'loc-faith' && f.id === 'hellriders') w *= 2.2;
+            if (state.data.origin?.id === 'loc-harbor' && f.id === 'flaming-fist') w *= 1.8;
+            if (state.data.origin?.id === 'loc-scholar' && f.id === 'candlekeep') w *= 2.0;
+            if (state.data.origin?.id === 'fae-east' && f.id === 'purple-dragons') w *= 2.0;
+            return {v:f, w};
+          });
+          currentFaction = wPick(fw);
+          rankIdx = chance(0.55) ? 0 : 1;
+          facText = `${currentFaction.ko} 접촉 · ${FACTION_RANKS[rankIdx]}`;
+        }
+      } else {
+        const r = Math.random();
+        if (r < 0.38 && rankIdx < 3) {
+          rankIdx += 1;
+          facText = `${currentFaction.ko} 승진 · ${FACTION_RANKS[rankIdx]}`;
+        } else if (r < 0.56) {
+          rankIdx = 5;
+          facText = `${currentFaction.ko} 탈퇴·이탈`;
+        } else if (r < 0.68) {
+          rankIdx = 4;
+          facText = `${currentFaction.ko} 비밀 연락원 전환`;
+        } else {
+          facText = `${currentFaction.ko} 활동 유지 · ${FACTION_RANKS[rankIdx]}`;
+        }
+      }
+
+      const ageRanges = ['청년 (18~23세풍)','성인 (24~30세풍)','중견 (31~39세풍)','노련 (40세+ / 장수종 상응)'];
+      terms.push({
+        idx: i,
+        age: ageRanges[Math.min(i - 1, 3)],
+        ev,
+        mcNote,
+        facObj: currentFaction,
+        facId: currentFaction?.id || 'none',
+        facKo: currentFaction?.ko || '무소속',
+        facRank: currentFaction ? FACTION_RANKS[rankIdx] : '독립',
+        facText,
+        memo: ''
+      });
+    }
+
+    state.data.terms = terms;
+    state.data.secondaryCls = secCls;
+    state.data.secondarySub = secSub;
+    state.data.acceptMulti = true;
+    state.data.faction = currentFaction ? {id:currentFaction.id, ko:currentFaction.ko, desc:currentFaction.desc, rank:FACTION_RANKS[rankIdx]} : {id:'none', ko:'무소속 · 독립 모험가', desc:'특정 조직에 얽매이지 않고 자유롭게 움직입니다.', rank:'독립'};
+  }
+
+  function makeNpcSuggestion() {
+    const p = pick([NAMES.human, NAMES.elf, NAMES.dwarf, NAMES.small]);
+    return pick([...p.m, ...p.f, ...p.n]);
+  }
+
+  function rollBondsAndLoot() {
+    const bonds = [];
+    const loots = [];
+    if (state.data.childhood) {
+      const [rel, desc] = state.data.childhood.bond;
+      bonds.push({src:'유년기', rel, name:makeNpcSuggestion(), desc, memo:''});
+    }
+    for (const t of state.data.terms) {
+      if (t.ev.bond) {
+        const [rel, desc] = t.ev.bond;
+        bonds.push({src:`${t.idx}턴 · ${t.ev.ko}`, rel, name:makeNpcSuggestion(), desc, memo:''});
+      }
+      if (t.ev.loot) loots.push({src:`${t.idx}턴 씨앗`, item:t.ev.loot, memo:''});
+    }
+    if (state.data.exoticReason) {
+      loots.push({src:'이방인 흔적', item:`멀리서 가져온 작은 물건 (${state.data.origin.ko}의 기억)`, memo:''});
+    }
+    if (loots.length < 2) loots.push({src:'개인 애장품', item:pick(EXTRA_LOOTS), memo:''});
+    else if (chance(0.5)) loots.push({src:'추가 유품', item:pick(EXTRA_LOOTS), memo:''});
+
+    state.data.bonds = bonds;
+    state.data.loots = loots;
+  }
+
+  function computeTagsAndBackgrounds() {
+    const scores = {};
+    const add = (tags, amt) => { for (const t of (tags||[])) scores[t] = (scores[t]||0) + amt; };
+    add(state.data.origin?.tags, 2);
+    add(state.data.species?.tags, 1);
+    add(state.data.childhood?.tags, 3);
+    for (const t of state.data.terms) add(t.ev.tags, 2);
+    if (state.data.faction && state.data.faction.id !== 'none') {
+      const f = FACTIONS.find(x => x.id === state.data.faction.id);
+      if (f) add(f.tags, 2);
+    }
+    state.data.tags = scores;
+    const ranked = BACKGROUNDS.map(bg => ({
+      bg,
+      matched: bg.tags.filter(t => (scores[t]||0) > 0),
+      score: bg.tags.reduce((a, t) => a + (scores[t] || 0), 0)
+    })).sort((a, b) => b.score - a.score);
+    if (!state.data.bgId || !state.locks.background) state.data.bgId = ranked[0].bg.id;
+    return ranked;
+  }
+
+  function rollHook() {
+    const campKey = document.getElementById('opt-campaign').value;
+    const camp = CAMPAIGNS[campKey];
+    const fid = state.data.faction?.id || 'none';
+    const matched = camp.hooks.filter(h => h.factionMatch.includes(fid));
+    const fallback = camp.hooks.filter(h => h.factionMatch.includes('none'));
+    const chosen = matched.length && chance(0.75) ? pick(matched) : pick(fallback.length ? fallback : camp.hooks);
+    state.data.hook = chosen.text;
+    state.data.hookPrompt = chosen.prompt || '';
+    state.data.hookMemo = '';
+  }
+
+  function rerollStage(stage) {
+    if (stage === 'origin') rollOrigin();
+    else if (stage === 'species') rollSpecies();
+    else if (stage === 'name') rollName();
+    else if (stage === 'childhood') rollChildhood();
+    else if (stage === 'cls') rollClass();
+    else if (stage === 'terms') { rollTerms(); rollBondsAndLoot(); }
+    else if (stage === 'bondsLoot') rollBondsAndLoot();
+    else if (stage === 'hook') rollHook();
+    render();
+  }
+
+  function rollAll() {
+    state.stepIdx = 99;
+    document.getElementById('step-controls').style.display = 'none';
+    if (!state.locks.origin) rollOrigin();
+    if (!state.locks.species) rollSpecies();
+    if (!state.locks.name) rollName();
+    if (!state.locks.childhood) rollChildhood();
+    if (!state.locks.cls) rollClass();
+    if (!state.locks.terms) rollTerms();
+    if (!state.locks.bondsLoot) rollBondsAndLoot();
+    computeTagsAndBackgrounds();
+    if (!state.locks.hook) rollHook();
+    render();
+  }
+
+  /* ---- 요약 갱신 ---- */
+  function updateSummaryText() {
+    const d = state.data;
+    const lv = Number(document.getElementById('opt-level').value);
+    const campKey = document.getElementById('opt-campaign').value;
+    const rankedBgs = computeTagsAndBackgrounds();
+    const selBg = BACKGROUNDS.find(b => b.id === d.bgId) || rankedBgs[0].bg;
+    const subStr = d.subUndecided ? '미정(3레벨에 결정)' : (d.sub ? d.sub.ko : '미정');
+    const secStr = (d.secondaryCls && d.acceptMulti) ? ` / +${d.secondaryCls.ko}(${d.secondarySub.ko})` : '';
+
+    document.getElementById('sum-name').textContent = d.name || '이름 미정';
+    document.getElementById('sum-subtitle').textContent = `Lv.${lv} ${d.species.ko}${d.lineage!=='일반'?`(${d.lineage})`:''} · ${d.cls.ko} (${subStr})`;
+    document.getElementById('sum-grid').innerHTML = `
+      <div class="sum-box"><b>출신 분위기</b>${esc(d.origin.ko)}${d.originMemo?` · ${esc(d.originMemo)}`:''}</div>
+      <div class="sum-box"><b>추천 배경 · 재주</b>${esc(selBg.ko.split(' ')[0])} · ${esc(selBg.feat)}</div>
+      <div class="sum-box"><b>${lv>=3?'서브클래스':'3레벨 진로'}</b>${esc(subStr)}${esc(secStr)}</div>
+      <div class="sum-box"><b>소속 팩션</b>${esc(d.faction.ko)} (${esc(d.faction.rank)})</div>
+    `;
+
+    const lines = [
+      `[${CAMPAIGNS[campKey].name}]`,
+      `• 출신: ${d.origin.ko} — 예시: ${d.origin.examples.join(', ')}${d.originMemo?`\n  ↳ 내 고향 메모: ${d.originMemo}`:''}`,
+      `• 혈통: ${d.species.ko}${d.lineage!=='일반'?` (${d.lineage})`:''} [${d.species.src}]` + (d.exoticReason ? `\n  ↳ 유입 씨앗: ${d.exoticReason.label}${d.exoticMemo?` — ${d.exoticMemo}`:''}` : ''),
+      `• 유년기: ${d.childhood.ko}${d.childhoodMemo?`\n  ↳ 메모: ${d.childhoodMemo}`:''}`,
+      ...d.terms.map(t => `• ${t.idx}턴(${t.age}): ${t.ev.ko} | ${t.facText}` + (t.mcNote && d.acceptMulti ? ` | 전직 제안: ${t.mcNote}` : '') + (t.memo ? `\n  ↳ 메모: ${t.memo}` : '')),
+      `• 인연: ` + (d.bonds.length ? d.bonds.map(b => `${b.name||'무명'}(${b.rel}${b.memo?` - ${b.memo}`:''})`).join(', ') : '(여백)'),
+      `• 유품/전리품: ` + (d.loots.length ? d.loots.map(l => `${l.item}${l.memo?`(${l.memo})`:''}`).join(' / ') : '(여백)'),
+      `• 합류 계기: ${d.hook}${d.hookMemo?`\n  ↳ 메모: ${d.hookMemo}`:''}`
+    ];
+    document.getElementById('sum-story').textContent = lines.join('\n');
+
+    const sortedTags = Object.entries(d.tags).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    document.getElementById('sum-tags').innerHTML = sortedTags.map(([k,v])=>`<span class="tag-chip">#${TAG_KO[k]||k} ${v}</span>`).join('');
+  }
+
+  /* ---- 렌더링 ---- */
+  function renderCustomSpecies() {
+    const list = document.getElementById('custom-list');
+    document.getElementById('custom-count').textContent = `${state.customSpecies.length}종 추가됨`;
+    list.innerHTML = state.customSpecies.map((c, idx) =>
+      `<span class="custom-item">${esc(c.ko)}${c.en?` (${esc(c.en)})`:''} · ${esc(c.rarity)} <button type="button" data-del-cs="${idx}" aria-label="삭제">×</button></span>`
+    ).join('');
+  }
+
+  function render() {
+    const d = state.data;
+    const lv = Number(document.getElementById('opt-level').value);
+    const campKey = document.getElementById('opt-campaign').value;
+    const rankedBgs = computeTagsAndBackgrounds();
+    const selBg = BACKGROUNDS.find(b => b.id === d.bgId) || rankedBgs[0].bg;
+
+    const order = ['origin','species','name','childhood','cls','terms','bondsLoot','background','hook'];
+    order.forEach((st, i) => {
+      const card = document.querySelector(`[data-stage="${st}"]`);
+      if (card) card.classList.toggle('is-hidden', i > state.stepIdx);
+      const lb = document.querySelector(`[data-lock="${st}"]`);
+      if (lb) {
+        lb.textContent = state.locks[st] ? '🔒 잠김' : '🔓 잠금';
+        lb.classList.toggle('is-locked', state.locks[st]);
+      }
+    });
+
+    // 0. Origin
+    const tierKo = {local:'소드 코스트 · 근교', faerun:'페이룬 먼 지역 · 언더다크', continent:'다른 대륙', plane:'다른 차원 · 아스트랄'};
+    const oOpts = ORIGINS.map(o => `<option value="${o.id}" ${d.origin?.id===o.id?'selected':''}>[${tierKo[o.tier]}] ${esc(o.ko)}</option>`).join('');
+    document.getElementById('body-origin').innerHTML = `
+      <div class="kv-row">
+        <span class="val-main">${esc(d.origin.ko)}</span>
+        <span class="pill ${d.origin.tier==='plane'?'exotic':d.origin.tier==='continent'?'rare':d.origin.tier==='faerun'?'warn':'good'}">${tierKo[d.origin.tier]}</span>
+      </div>
+      <p class="desc-text">${esc(d.origin.vibe)}</p>
+      <div class="example-chips">
+        <span class="val-sub" style="align-self:center">대표 예시 (택1 또는 창작 OK):</span>
+        ${d.origin.examples.map(ex => `<span class="ex-chip">${esc(ex)}</span>`).join('')}
+      </div>
+      <div class="prompt-box"><b>💭 생각해 볼 질문</b>${esc(d.origin.prompt)}</div>
+      <input class="memo-input" id="memo-origin" value="${esc(d.originMemo)}" placeholder="(선택) 세부 고향 이름이나 풍경 메모 — 비워 두어도 좋습니다">
+      <a class="map-link-note" href="${d.origin.page==='atlas'?'./atlas.html':'./world-atlas.html'}" target="_blank">
+        ${d.origin.page==='atlas'?'🗺️ 소드 코스트 지도에서 예시 지역 살펴보기 →':'🌍 세계 지도에서 다른 대륙 살펴보기 →'}
+      </a>
+      <div class="override-box"><select id="sel-origin" aria-label="출신 권역 직접 선택">${oOpts}</select><span class="val-sub">직접 변경 가능</span></div>
+    `;
+
+    // 1. Species
+    const spPool = getAllSpecies();
+    const sOpts = spPool.map(s => `<option value="${s.id}" ${d.species?.id===s.id?'selected':''}>${esc(s.ko)} (${esc(s.en)}) · ${s.src}</option>`).join('');
+    const rOpts = EXOTIC_REASONS.map(r => `<option value="${r.id}" ${d.exoticReason?.id===r.id?'selected':''}>${esc(r.label)}</option>`).join('');
+    const rarKo = {common:'흔함', uncommon:'다소 드묾', rare:'희귀', exotic:'극희박'};
+    const srcClass = d.species.src === 'DD' ? 'dd' : d.species.rarity==='exotic'?'exotic':d.species.rarity==='rare'?'rare':d.species.rarity==='uncommon'?'warn':'good';
+    document.getElementById('body-species').innerHTML = `
+      <div class="kv-row">
+        <span class="val-main">${esc(d.species.ko)}${d.lineage && d.lineage!=='일반' ? ` · ${esc(d.lineage)}` : ''}</span>
+        <span class="val-sub">${esc(d.species.en)}</span>
+        <span class="pill ${d.species.rarity==='exotic'?'exotic':d.species.rarity==='rare'?'rare':d.species.rarity==='uncommon'?'warn':'good'}">${rarKo[d.species.rarity] || d.species.rarity}</span>
+        <span class="pill ${srcClass}">${d.species.src==='DD'?'Beyond Drops':esc(d.species.src)}</span>
+      </div>
+      <p class="desc-text">${esc(d.species.desc || '포가튼 렐름과 다중우주에서 온 개성 있는 종족입니다.')}</p>
+      ${d.exoticReason ? `
+        <div class="exotic-alert">
+          <strong>✦ 이방인 / 희귀 종족 유입 씨앗: ${esc(d.exoticReason.label)}</strong>
+          ${esc(d.exoticReason.text)}
+          <div style="font-size:12px;margin-top:4px;opacity:.9">💭 ${esc(d.exoticReason.prompt)}</div>
+          <div style="margin-top:6px"><select id="sel-exotic-reason" style="padding:4px 7px;border:1px solid #b597d4;border-radius:5px;font-size:12px">${rOpts}</select></div>
+          <input class="memo-input" id="memo-exotic" value="${esc(d.exoticMemo)}" placeholder="(선택) 이곳에 오게 된 나만의 사연 한 줄 메모">
+        </div>` : `<p class="val-sub" style="margin:6px 0 0">선택한 권역(${esc(d.origin.ko)})에서 비교적 자연스럽게 마주칠 수 있는 종족입니다.</p>`}
+      <div class="override-box"><select id="sel-species" aria-label="종족 직접 선택">${sOpts}</select><span class="val-sub">직접 변경 가능</span></div>
+    `;
+
+    // 2. Name
+    document.getElementById('body-name').innerHTML = `
+      <input type="text" id="inp-name" value="${esc(d.name)}" style="width:100%;padding:8px 10px;border:1px solid #cbb797;border-radius:6px;font:800 17px/1.3 var(--serif)" aria-label="캐릭터 이름 편집">
+      <p class="val-sub" style="margin:5px 0 0">종족·분위기에 맞춰 뽑은 참고용 예시입니다. 별명만 두거나 직접 지으셔도 좋습니다.</p>
+    `;
+
+    // 3. Childhood
+    const cOpts = CHILDHOOD.map(c => `<option value="${c.id}" ${d.childhood?.id===c.id?'selected':''}>${esc(c.ko)}</option>`).join('');
+    document.getElementById('body-childhood').innerHTML = `
+      <div class="kv-row">
+        <span class="val-main">${esc(d.childhood.ko)}</span>
+        ${d.childhood.tags.map(t => `<span class="pill tag">#${TAG_KO[t]||t}</span>`).join('')}
+      </div>
+      <p class="desc-text">${esc(d.childhood.desc)}</p>
+      <div class="prompt-box"><b>💭 생각해 볼 질문</b>${esc(d.childhood.prompt)}</div>
+      <input class="memo-input" id="memo-childhood" value="${esc(d.childhoodMemo)}" placeholder="(선택) 어린 시절 기억이나 한 줄 메모">
+      <div class="override-box"><select id="sel-childhood" aria-label="유년기 직접 선택">${cOpts}</select><span class="val-sub">태그 점수 연동</span></div>
+    `;
+
+    // 4. Class & Subclass
+    const clsOpts = CLASSES.map(c => `<option value="${c.id}" ${d.cls?.id===c.id?'selected':''}>${esc(c.ko)} (${esc(c.en)})</option>`).join('');
+    const subPool = getFilteredSubs(d.cls);
+    const subOpts = `<option value="__UNDECIDED__" ${d.subUndecided?'selected':''}>— 미정 (캠페인 중 3레벨에 결정) —</option>` +
+      subPool.map(s => `<option value="${esc(s.en)}" ${!d.subUndecided && d.sub?.en===s.en?'selected':''}>${esc(s.ko)} · ${esc(s.en)} [${s.book}${s.ed==='14'?'/14':''}]</option>`).join('');
+    const subBadge = lv >= 3 ? '확정 서브클래스' : '3레벨 진로(예고)';
+    document.getElementById('body-cls').innerHTML = `
+      <div class="kv-row">
+        <span class="val-main">${esc(d.cls.glyph||'')} ${esc(d.cls.ko)}</span>
+        <span class="val-sub">${esc(d.cls.en)} · ${esc(d.cls.role)} · 주 능력치: ${esc(d.cls.stat)}</span>
+      </div>
+      <p class="desc-text">${esc(d.cls.summary)}</p>
+      <div class="kv-row" style="margin-top:8px">
+        <span class="pill">${subBadge}</span>
+        ${d.subUndecided
+          ? `<strong>아직 미정 (3레벨 달성 시 선택)</strong>`
+          : `<strong>${esc(d.sub.ko)} <span class="val-sub">(${esc(d.sub.en)})</span></strong>
+             <span class="pill ${UA_BOOKS.has(d.sub.book)?'ua':d.sub.ed==='14'?'old':'good'}">${esc(d.sub.book)}${d.sub.ed==='14'?' · 구판':''}</span>
+             ${d.sub.note ? `<span class="pill warn">${esc(d.sub.note)}</span>` : ''}`
+        }
+      </div>
+      ${!d.subUndecided && d.sub?.desc ? `<p class="val-sub" style="margin:2px 0 0">${esc(d.sub.desc)}</p>` : ''}
+      ${d.secondaryCls ? `
+        <div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:#eef6f8;border:1px solid #96bec7;font-size:12.5px;color:#1e4d57">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:750">
+            <input type="checkbox" id="chk-accept-multi" ${d.acceptMulti?'checked':''}>
+            희귀 전직 제안 채택: ${esc(d.secondaryCls.ko)} (${esc(d.secondarySub.ko)} · ${esc(d.secondarySub.book)})
+          </label>
+          <span style="font-size:11.5px">원치 않으면 체크를 해제해 단일 클래스로 유지할 수 있습니다.</span>
+        </div>` : ''}
+      <a class="map-link-note" href="./guide.html#classes" target="_blank">📖 플레이어 안내서에서 상세 기능·레벨표 확인 →</a>
+      <div class="override-box col">
+        <select id="sel-cls" aria-label="클래스 직접 선택">${clsOpts}</select>
+        <select id="sel-sub" aria-label="서브클래스 직접 선택">${subOpts}</select>
+      </div>
+    `;
+
+    // 5. Terms & Faction
+    const termsHtml = d.terms.map((t, i) => `
+      <div class="term-item ${t.mcNote?'is-multiclass':''}">
+        <div class="term-head">
+          <span class="term-age">${t.idx}턴 · ${esc(t.age)}</span>
+          <span class="pill ${t.facId==='none'?'':'good'}">${esc(t.facText)}</span>
+        </div>
+        <h4 class="term-title">${esc(t.ev.ko)}</h4>
+        <p class="term-meta">${esc(t.ev.desc)}</p>
+        <ul class="term-examples">
+          ${t.ev.examples.map(ex => `<li>예시: ${esc(ex)}</li>`).join('')}
+        </ul>
+        <p class="term-meta" style="color:#7a4b19;margin-top:5px"><strong>💭 질문:</strong> ${esc(t.ev.prompt)}</p>
+        ${t.mcNote ? `<p class="term-meta" style="color:#1e5864;font-weight:700">↪ 선택 가능한 이중 수련 제안: ${esc(t.mcNote)}</p>` : ''}
+        ${t.facObj ? `<div class="fac-desc"><b>${esc(t.facObj.ko)} (${esc(t.facObj.en)})?</b> ${esc(t.facObj.desc)}</div>` : ''}
+        <input class="memo-input" data-term-memo="${i}" value="${esc(t.memo)}" placeholder="(선택) 이 시기에 실제 있었던 일을 한 줄로 각색해 보세요">
+      </div>
+    `).join('');
+    document.getElementById('body-terms').innerHTML = `
+      <div class="kv-row" style="margin-bottom:8px">
+        <span class="pill ${d.faction.id==='none'?'':'warn'}">현재 소속 판정: ${esc(d.faction.ko)} (${esc(d.faction.rank)})</span>
+      </div>
+      ${termsHtml}
+    `;
+
+    // 6. Bonds & Loot
+    document.getElementById('body-bondsLoot').innerHTML = `
+      <h4 style="margin:0 0 6px;font-size:13px;color:#7a3827">🤝 인연 씨앗 (NPC — 이름·사연 자유 변경)</h4>
+      <div class="mini-grid" style="margin-bottom:10px">
+        ${d.bonds.map((b, i) => `
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <div><span class="src">${esc(b.src)}</span><strong>${esc(b.rel)}</strong> <span class="val-sub">(예시 이름: ${esc(b.name)})</span></div>
+              <button type="button" class="del-btn" data-del-bond="${i}" title="삭제">×</button>
+            </div>
+            <p>${esc(b.desc)} — <em>지금 이 사람은 어디서 무엇을 하고 있을까요?</em></p>
+            <input class="memo-input" data-bond-memo="${i}" value="${esc(b.memo)}" placeholder="(선택) 진짜 이름 · 현재 생사/근황 메모">
+          </div>`).join('')}
+      </div>
+      <div class="add-row" style="margin-bottom:14px">
+        <input type="text" id="new-bond" placeholder="인연 직접 추가 (예: 고향 빵집 주인 아저씨)">
+        <button type="button" class="btn sm" id="btn-add-bond">+ 인연 추가</button>
+      </div>
+
+      <h4 style="margin:0 0 6px;font-size:13px;color:#7a3827">🎒 전리품 · 유품 씨앗</h4>
+      <div class="mini-grid">
+        ${d.loots.map((l, i) => `
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <div><span class="src">${esc(l.src)}</span><strong>${esc(l.item)}</strong></div>
+              <button type="button" class="del-btn" data-del-loot="${i}" title="삭제">×</button>
+            </div>
+            <input class="memo-input" data-loot-memo="${i}" value="${esc(l.memo)}" placeholder="(선택) 물건에 얽힌 사연이나 외형 메모">
+          </div>`).join('')}
+      </div>
+      <div class="add-row">
+        <input type="text" id="new-loot" placeholder="애장품/유품 직접 추가">
+        <button type="button" class="btn sm" id="btn-add-loot">+ 유품 추가</button>
+      </div>
+    `;
+
+    // 7. Recommended Backgrounds TOP 3
+    const top3 = rankedBgs.slice(0, 3);
+    const allBgOpts = BACKGROUNDS.map(b => `<option value="${b.id}" ${d.bgId===b.id?'selected':''}>${esc(b.ko)} — ${esc(b.feat)}</option>`).join('');
+    document.getElementById('body-background').innerHTML = `
+      <p class="val-sub" style="margin:0">누적된 태그와 가장 잘 어울리는 PHB(2024) 배경 3종입니다. 꼭 1순위를 고를 필요는 없으며 자유롭게 바꿀 수 있습니다.</p>
+      <div class="bg-grid">
+        ${top3.map((x, idx) => `
+          <button type="button" class="bg-opt ${x.bg.id===d.bgId?'is-active':''}" data-pick-bg="${x.bg.id}">
+            <span class="score">추천 ${idx+1} (${x.score}점)</span>
+            <strong>${esc(x.bg.ko)}</strong>
+            <small>기원 재주: ${esc(x.bg.feat)}</small>
+            <small>능력치: ${esc(x.bg.asi)}</small>
+            <small style="color:#854b2c">연동: ${x.matched.length ? x.matched.map(t=>'#'+(TAG_KO[t]||t)).join(' ') : '자유'}</small>
+          </button>`).join('')}
+      </div>
+      <div class="override-box"><select id="sel-bg" aria-label="전체 16배경 직접 선택">${allBgOpts}</select><span class="val-sub">선택됨: ${esc(selBg.feat)}</span></div>
+    `;
+
+    // 8. Hook
+    document.getElementById('body-hook').innerHTML = `
+      <div class="kv-row"><span class="pill warn">${esc(CAMPAIGNS[campKey].name)}</span></div>
+      <p class="desc-text" style="font-size:12.8px;color:#5e4e3d;margin-bottom:8px">${esc(CAMPAIGNS[campKey].intro)}</p>
+      <div style="padding:10px 12px;border-left:3.5px solid #943226;background:#f3e7d5;border-radius:0 6px 6px 0;font-weight:700;font-size:13.4px;color:#2b1e15">
+        ${esc(d.hook)}
+      </div>
+      ${d.hookPrompt ? `<div class="prompt-box"><b>💭 생각해 볼 질문</b>${esc(d.hookPrompt)}</div>` : ''}
+      <input class="memo-input" id="memo-hook" value="${esc(d.hookMemo)}" placeholder="(선택) 내가 이 사건/여관에 발을 들인 나만의 이유 메모">
+    `;
+
+    updateSummaryText();
+    renderCustomSpecies();
+
+    // Bind dynamic handlers
+    document.getElementById('sel-origin').onchange = e => { d.origin = ORIGINS.find(x=>x.id===e.target.value); if (!state.locks.species) rollSpecies(); if (!state.locks.name) rollName(); render(); };
+    document.getElementById('memo-origin').oninput = e => { d.originMemo = e.target.value; updateSummaryText(); };
+    document.getElementById('sel-species').onchange = e => {
+      const s = getAllSpecies().find(x=>x.id===e.target.value);
+      d.species = s; d.lineage = s.lineages?.[0] || '일반';
+      d.isExoticForOrigin = evaluateExotic(s, d.origin);
+      d.exoticReason = d.isExoticForOrigin ? (d.exoticReason || EXOTIC_REASONS[0]) : null;
+      if (!state.locks.name) rollName();
+      render();
+    };
+    const selER = document.getElementById('sel-exotic-reason');
+    if (selER) selER.onchange = e => { d.exoticReason = EXOTIC_REASONS.find(x=>x.id===e.target.value); render(); };
+    const mEx = document.getElementById('memo-exotic');
+    if (mEx) mEx.oninput = e => { d.exoticMemo = e.target.value; updateSummaryText(); };
+    document.getElementById('inp-name').oninput = e => { d.name = e.target.value; updateSummaryText(); };
+    document.getElementById('sel-childhood').onchange = e => { d.childhood = CHILDHOOD.find(x=>x.id===e.target.value); rollBondsAndLoot(); render(); };
+    document.getElementById('memo-childhood').oninput = e => { d.childhoodMemo = e.target.value; updateSummaryText(); };
+    document.getElementById('sel-cls').onchange = e => { d.cls = CLASSES.find(x=>x.id===e.target.value); d.sub = getFilteredSubs(d.cls)[0]; d.subUndecided = false; render(); };
+    document.getElementById('sel-sub').onchange = e => {
+      if (e.target.value === '__UNDECIDED__') { d.subUndecided = true; }
+      else { d.subUndecided = false; d.sub = getFilteredSubs(d.cls).find(x=>x.en===e.target.value) || d.sub; }
+      render();
+    };
+    const chkAM = document.getElementById('chk-accept-multi');
+    if (chkAM) chkAM.onchange = e => { d.acceptMulti = e.target.checked; updateSummaryText(); };
+    document.querySelectorAll('[data-term-memo]').forEach(inp => inp.oninput = e => { d.terms[Number(inp.dataset.termMemo)].memo = e.target.value; updateSummaryText(); });
+    document.querySelectorAll('[data-bond-memo]').forEach(inp => inp.oninput = e => { d.bonds[Number(inp.dataset.bondMemo)].memo = e.target.value; updateSummaryText(); });
+    document.querySelectorAll('[data-loot-memo]').forEach(inp => inp.oninput = e => { d.loots[Number(inp.dataset.lootMemo)].memo = e.target.value; updateSummaryText(); });
+    document.querySelectorAll('[data-del-bond]').forEach(btn => btn.onclick = () => { d.bonds.splice(Number(btn.dataset.delBond),1); render(); });
+    document.querySelectorAll('[data-del-loot]').forEach(btn => btn.onclick = () => { d.loots.splice(Number(btn.dataset.delLoot),1); render(); });
+    document.getElementById('btn-add-bond').onclick = () => {
+      const v = document.getElementById('new-bond').value.trim();
+      if (!v) return; d.bonds.push({src:'직접 추가', rel:v, name:'', desc:'플레이어 직접 설정', memo:''}); render();
+    };
+    document.getElementById('btn-add-loot').onclick = () => {
+      const v = document.getElementById('new-loot').value.trim();
+      if (!v) return; d.loots.push({src:'직접 추가', item:v, memo:''}); render();
+    };
+    document.getElementById('sel-bg').onchange = e => { d.bgId = e.target.value; state.locks.background = true; render(); };
+    document.querySelectorAll('[data-pick-bg]').forEach(b => b.onclick = () => { d.bgId = b.dataset.pickBg; state.locks.background = true; render(); });
+    document.getElementById('memo-hook').oninput = e => { d.hookMemo = e.target.value; updateSummaryText(); };
+  }
+
+  /* ---- 실물 주사위용 레퍼런스 테이블 렌더링 ---- */
+  function buildReferenceTables() {
+    // 2. Origins d100 (realistic exact cumulative %)
+    let cur = 0;
+    const tierLbl = {local:'근교', faerun:'먼 지역', continent:'타 대륙', plane:'타 차원'};
+    document.getElementById('ref-origins').innerHTML = `<thead><tr><th style="width:112px">확률 · 누적</th><th style="width:185px">권역 · 분위기</th><th>설명 &amp; 대표 예시</th><th>생각해 볼 질문</th></tr></thead><tbody>` +
+      ORIGINS.map(o => {
+        const start = cur;
+        cur = Math.round((cur + o.w) * 100) / 100;
+        return `<tr><td><strong>${o.w}%</strong><br><span class="val-sub">${start.toFixed(2).replace(/\.00$/,'')}–${cur.toFixed(2).replace(/\.00$/,'')}</span></td><td><strong>${esc(o.ko)}</strong><br><span class="pill ${o.tier==='plane'?'exotic':o.tier==='continent'?'rare':o.tier==='faerun'?'warn':'good'}">${tierLbl[o.tier]}</span></td><td>${esc(o.vibe)}<br><span class="val-sub">예시: ${esc(o.examples.join(', '))}</span></td><td>${esc(o.prompt)}</td></tr>`;
+      }).join('') + `</tbody>`;
+
+    // 3. Exotic Reasons d100
+    let ec = 1;
+    document.getElementById('ref-exotic').innerHTML = `<thead><tr><th style="width:82px">d100</th><th style="width:170px">유입 사유</th><th>방향성</th><th>여백 질문</th></tr></thead><tbody>` +
+      EXOTIC_REASONS.map(r => {
+        const s = ec; ec += r.w;
+        return `<tr><td><strong>${String(s).padStart(2,'0')}–${String(ec-1).padStart(2,'0')}</strong></td><td><strong>${esc(r.label)}</strong></td><td>${esc(r.text)}</td><td>${esc(r.prompt)}</td></tr>`;
+      }).join('') + `</tbody>`;
+
+    // 4. Childhood d16
+    document.getElementById('ref-childhood').innerHTML = `<thead><tr><th style="width:52px">d16</th><th style="width:190px">성장 환경</th><th>설명</th><th>태그 · 질문</th></tr></thead><tbody>` +
+      CHILDHOOD.map((c, i) => `<tr><td><strong>${i+1}</strong></td><td><strong>${esc(c.ko)}</strong></td><td>${esc(c.desc)}</td><td>${c.tags.map(t=>'#'+(TAG_KO[t]||t)).join(' ')}<br><span class="val-sub">${esc(c.prompt)}</span></td></tr>`).join('') + `</tbody>`;
+
+    // 5. Events d15
+    document.getElementById('ref-events').innerHTML = `<thead><tr><th style="width:52px">d15</th><th style="width:175px">사건 씨앗</th><th>설명 &amp; 예시 2가지</th><th>질문</th></tr></thead><tbody>` +
+      TERM_EVENTS.map((e, i) => `<tr><td><strong>${i+1}</strong></td><td><strong>${esc(e.ko)}</strong></td><td>${esc(e.desc)}<br><span class="val-sub">① ${esc(e.examples[0])} / ② ${esc(e.examples[1])}</span></td><td>${esc(e.prompt)}</td></tr>`).join('') + `</tbody>`;
+
+    // 6. Factions
+    document.getElementById('ref-factions').innerHTML = `<thead><tr><th style="width:165px">팩션</th><th>쉬운 설명</th><th>어울리는 클래스</th></tr></thead><tbody>` +
+      FACTIONS.map(f => `<tr><td><strong>${esc(f.ko)}</strong><br><span class="val-sub">${esc(f.en)}</span></td><td>${esc(f.desc)}</td><td>${esc(f.cls.map(cid => CLASSES.find(c=>c.id===cid)?.ko||cid).join(', '))}</td></tr>`).join('') + `</tbody>`;
+
+    // 7. Backgrounds
+    document.getElementById('ref-bgs').innerHTML = `<thead><tr><th style="width:170px">배경</th><th>기원 재주</th><th>능력치 옵션</th><th>관련 태그</th></tr></thead><tbody>` +
+      BACKGROUNDS.map(b => `<tr><td><strong>${esc(b.ko)}</strong></td><td>${esc(b.feat)}</td><td>${esc(b.asi)}</td><td>${b.tags.map(t=>'#'+(TAG_KO[t]||t)).join(' ')}</td></tr>`).join('') + `</tbody>`;
+  }
+
+  function buildMarkdown() {
+    const d = state.data;
+    const lv = Number(document.getElementById('opt-level').value);
+    const campKey = document.getElementById('opt-campaign').value;
+    const selBg = BACKGROUNDS.find(b => b.id === d.bgId) || BACKGROUNDS[0];
+    const subStr = d.subUndecided ? '미정 (3레벨에 결정)' : `${d.sub.ko} (${d.sub.en}, ${d.sub.book})`;
+    return [
+      `# ${d.name || '이름 미정'} (D&D 5.5e · Lv.${lv})`,
+      `- **캠페인:** ${CAMPAIGNS[campKey].name}`,
+      `- **출신 권역:** ${d.origin.ko} — 예시: ${d.origin.examples.join(', ')}${d.originMemo ? ` *(내 고향 메모: ${d.originMemo})*` : ''}`,
+      `- **종족:** ${d.species.ko}${d.lineage!=='일반'?` · ${d.lineage}`:''} (${d.species.en}) [${d.species.src==='DD'?'D&D Beyond Drops':d.species.src}]`,
+      d.exoticReason ? `- **이방인 유입 씨앗:** ${d.exoticReason.label} — ${d.exoticReason.text}${d.exoticMemo ? ` *(메모: ${d.exoticMemo})*` : ''}` : '',
+      `- **유년기:** ${d.childhood.ko} — ${d.childhood.desc}${d.childhoodMemo ? ` *(메모: ${d.childhoodMemo})*` : ''}`,
+      `- **클래스:** ${d.cls.ko} (${d.cls.en}) / ${lv>=3?'서브클래스':'3레벨 진로'}: ${subStr}`,
+      (d.secondaryCls && d.acceptMulti) ? `- **희귀 전직 제안(채택):** ${d.secondaryCls.ko} (${d.secondarySub.ko})` : '',
+      `- **추천 배경:** ${selBg.ko} · 기원 재주: ${selBg.feat} (${selBg.asi})`,
+      `- **소속 팩션:** ${d.faction.ko} (${d.faction.rank})`,
+      ``,
+      `## 나이대 · 경력 턴`,
+      ...d.terms.map(t => `- **${t.idx}턴 (${t.age}) · ${t.ev.ko}:** ${t.ev.desc} *(${t.facText})*${t.memo ? `\n  - 메모: ${t.memo}` : ''}\n  - 💭 ${t.ev.prompt}`),
+      ``,
+      `## 인연 (NPC)`,
+      ...(d.bonds.length ? d.bonds.map(b => `- **${b.rel}** (예시 이름: ${b.name||'미정'}) — ${b.desc}${b.memo ? ` *(메모: ${b.memo})*` : ''}`) : ['- (여백)']),
+      ``,
+      `## 전리품 · 유품`,
+      ...(d.loots.length ? d.loots.map(l => `- **${l.src}:** ${l.item}${l.memo ? ` *(메모: ${l.memo})*` : ''}`) : ['- (여백)']),
+      ``,
+      `## 캠페인 합류 훅`,
+      `${d.hook}${d.hookMemo ? `\n- 메모: ${d.hookMemo}` : ''}`,
+      d.hookPrompt ? `- 💭 ${d.hookPrompt}` : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  /* ---- 이벤트 바인딩 ---- */
+  document.querySelectorAll('.mode-tab').forEach(btn => btn.onclick = () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.mode-tab').forEach(b => {
+      const act = b.dataset.tab === tab;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-selected', String(act));
+    });
+    document.getElementById('tab-builder').classList.toggle('is-hidden', tab !== 'builder');
+    document.getElementById('tab-tables').classList.toggle('is-active', tab === 'tables');
+  });
+
+  document.getElementById('btn-roll-all').onclick = () => { rollAll(); toast('전체 라이프패스 씨앗을 새로 굴렸습니다!'); };
+  document.getElementById('btn-step-mode').onclick = () => {
+    state.stepIdx = 0;
+    document.getElementById('step-controls').style.display = 'block';
+    if (!state.locks.origin) rollOrigin();
+    render();
+    toast('0단계(출신 권역)부터 한 단계씩 진행합니다.');
+  };
+  document.getElementById('btn-next-step').onclick = () => {
+    const order = ['origin','species','name','childhood','cls','terms','bondsLoot','background','hook'];
+    if (state.stepIdx < order.length - 1) {
+      state.stepIdx++;
+      const st = order[state.stepIdx];
+      if (!state.locks[st] && st !== 'background') rerollStage(st);
+      else render();
+      document.querySelector(`[data-stage="${st}"]`)?.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    if (state.stepIdx >= order.length - 1) {
+      document.getElementById('step-controls').style.display = 'none';
+      toast('모든 단계가 열렸습니다!');
+    }
+  };
+  document.getElementById('btn-unlock-all').onclick = () => {
+    for (const k in state.locks) state.locks[k] = false;
+    render(); toast('모든 잠금을 해제했습니다.');
+  };
+  document.querySelectorAll('[data-reroll]').forEach(b => b.onclick = () => rerollStage(b.dataset.reroll));
+  document.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => {
+    const k = b.dataset.lock; state.locks[k] = !state.locks[k]; render();
+  });
+
+  ['opt-campaign','opt-level','opt-terms','opt-origin-mode','opt-class-mode','chk-phb24','chk-mpmm','chk-rl','chk-sj','chk-dd','chk-multi','chk-sub-legacy']
+    .forEach(id => document.getElementById(id).onchange = () => {
+      if (id === 'opt-campaign') rollHook();
+      if (id === 'opt-level' || id === 'opt-terms' || id === 'chk-multi') { if (!state.locks.terms) { rollTerms(); rollBondsAndLoot(); } }
+      render();
+    });
+
+  document.getElementById('btn-copy-md').onclick = async () => {
+    try { await navigator.clipboard.writeText(buildMarkdown()); toast('마크다운으로 복사했습니다!'); }
+    catch { toast('복사에 실패했습니다. .md 저장을 이용해 주세요.'); }
+  };
+  document.getElementById('btn-dl-md').onclick = () => {
+    const blob = new Blob([buildMarkdown()], {type:'text/markdown;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `${(state.data.name||'character').replace(/\s+/g,'_')}_dnd55e.md`; a.click();
+  };
+  document.getElementById('btn-dl-json').onclick = () => {
+    const blob = new Blob([JSON.stringify(state.data, null, 2)], {type:'application/json;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `${(state.data.name||'character').replace(/\s+/g,'_')}_dnd55e.json`; a.click();
+  };
+
+  document.getElementById('cs-add').onclick = () => {
+    const ko = document.getElementById('cs-ko').value.trim();
+    const en = document.getElementById('cs-en').value.trim();
+    const rarity = document.getElementById('cs-rarity').value;
+    if (!ko) { toast('한글 종족명을 입력해 주세요.'); return; }
+    state.customSpecies.push({id:'cs-'+Date.now(), ko, en:en||ko, src:'CUSTOM', rarity, native:['pln-inner'], lineages:['일반'], nm:'human', tags:[], desc:'직접 추가한 커스텀 종족입니다.'});
+    document.getElementById('cs-ko').value = '';
+    document.getElementById('cs-en').value = '';
+    saveCustom(); renderCustomSpecies(); toast(`커스텀 종족 '${ko}' 추가 완료!`);
+  };
+  document.getElementById('custom-list').onclick = e => {
+    const idx = e.target.dataset?.delCs;
+    if (idx !== undefined) { state.customSpecies.splice(Number(idx), 1); saveCustom(); renderCustomSpecies(); }
+  };
+
+  buildReferenceTables();
+  rollAll();
+})();
+</script>
+</body>
+</html>
